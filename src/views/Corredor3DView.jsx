@@ -3,9 +3,9 @@ import * as THREE from 'three';
 import { CORRIDOR_EXHIBITS } from '../data/corridorExhibits';
 import ExhibitSpotlightOverlay from '../components/ExhibitSpotlightOverlay';
 
-const TUNNEL_SEGMENTS = 140;
-const HALF_W = 4.6;
-const HALF_H = 2.9;
+const TUNNEL_SEGMENTS = 260;
+const HALF_W = 4.9;
+const HALF_H = 3.1;
 const GRID_W = 8;
 const GRID_H = 5;
 
@@ -133,9 +133,9 @@ export default function Corredor3DView({ setView }) {
 
     navRef.current.selectedIndex = idx;
     // Retroceso sutil del entorno 3D al enfocar la obra
-    navRef.current.targetT = Math.max(0.01, item.t - 0.042);
+    navRef.current.targetT = Math.max(0.005, item.t - 0.017);
     navRef.current.targetYaw = item.surface === 'left' ? 0.18 : item.surface === 'right' ? -0.18 : 0;
-    navRef.current.targetPitch = item.surface === 'ceiling' ? 0.2 : 0;
+    navRef.current.targetPitch = item.surface === 'ceiling' ? 0.22 : item.surface === 'floor' ? -0.22 : 0;
     setNearestIndex(idx);
     setIsClosing(false);
     setSelectedExhibit(item);
@@ -156,7 +156,7 @@ export default function Corredor3DView({ setView }) {
     const item = CORRIDOR_EXHIBITS[idx];
     if (!item) return;
     closeExhibit();
-    navRef.current.targetT = Math.max(0.01, item.t - 0.035);
+    navRef.current.targetT = Math.max(0.005, item.t - 0.016);
     navRef.current.targetYaw = 0;
     navRef.current.targetPitch = 0;
     setNearestIndex(idx);
@@ -190,15 +190,18 @@ export default function Corredor3DView({ setView }) {
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
 
-    // 2. Trayectoria serpenteante suave
+    // 2. Trayectoria serpenteante suave extendida para las 42 obras
     const curve = new THREE.CatmullRomCurve3([
       new THREE.Vector3(0, 0, 0),
-      new THREE.Vector3(2.8, 0.4, -22),
-      new THREE.Vector3(-4.2, -0.3, -45),
-      new THREE.Vector3(3.5, 0.5, -70),
-      new THREE.Vector3(-3.8, -0.2, -96),
-      new THREE.Vector3(2.6, 0.3, -122),
-      new THREE.Vector3(-1.5, 0, -148)
+      new THREE.Vector3(3.4, 0.4, -34),
+      new THREE.Vector3(-4.6, -0.35, -72),
+      new THREE.Vector3(4.2, 0.45, -112),
+      new THREE.Vector3(-4.4, -0.3, -152),
+      new THREE.Vector3(3.8, 0.4, -194),
+      new THREE.Vector3(-4.2, -0.25, -236),
+      new THREE.Vector3(3.5, 0.35, -278),
+      new THREE.Vector3(-2.6, 0, -318),
+      new THREE.Vector3(0.8, 0.1, -352)
     ]);
     curveRef.current = curve;
 
@@ -213,15 +216,15 @@ export default function Corredor3DView({ setView }) {
     const wireMesh = new THREE.LineSegments(wireGeo, wireMat);
     scene.add(wireMesh);
 
-    // 4. Fotografías sin marco curvadas sobre las paredes/techo con lazy loading
+    // 4. Fotografías sin marco curvadas sobre muros, techo y piso con lazy loading y liberación GPU
     const textureLoader = new THREE.TextureLoader();
-    const loadedTextures = [];
-    const planeGeo = new THREE.PlaneGeometry(3.4, 2.25, 16, 1);
+    const loadedTextures = new Map();
+    const planeGeo = new THREE.PlaneGeometry(4.3, 2.85, 16, 1);
     const posAttr = planeGeo.attributes.position;
     for (let i = 0; i < posAttr.count; i++) {
       const px = posAttr.getX(i);
-      const norm = px / 1.7;
-      posAttr.setZ(i, -0.14 * (norm * norm));
+      const norm = px / 2.15;
+      posAttr.setZ(i, -0.16 * (norm * norm));
     }
     planeGeo.computeVertexNormals();
 
@@ -231,14 +234,17 @@ export default function Corredor3DView({ setView }) {
       const lookTarget = pos.clone();
 
       if (exhibit.surface === 'left') {
-        basePos.addScaledVector(right, -(HALF_W - 0.14));
+        basePos.addScaledVector(right, -(HALF_W - 0.16));
         lookTarget.copy(basePos).add(right);
       } else if (exhibit.surface === 'right') {
-        basePos.addScaledVector(right, HALF_W - 0.14);
+        basePos.addScaledVector(right, HALF_W - 0.16);
         lookTarget.copy(basePos).sub(right);
-      } else {
-        basePos.addScaledVector(up, HALF_H - 0.14);
+      } else if (exhibit.surface === 'ceiling') {
+        basePos.addScaledVector(up, HALF_H - 0.16);
         lookTarget.copy(basePos).sub(up);
+      } else {
+        basePos.addScaledVector(up, -(HALF_H - 0.16));
+        lookTarget.copy(basePos).add(up);
       }
 
       const mat = new THREE.MeshBasicMaterial({
@@ -252,6 +258,8 @@ export default function Corredor3DView({ setView }) {
       mesh.position.copy(basePos);
       if (exhibit.surface === 'ceiling') {
         mesh.up.copy(tangent);
+      } else if (exhibit.surface === 'floor') {
+        mesh.up.copy(tangent).negate();
       } else {
         mesh.up.copy(up);
       }
@@ -273,18 +281,33 @@ export default function Corredor3DView({ setView }) {
     exhibitMeshesRef.current = exhibitEntries;
 
     const ensureLazyTextures = (currentT) => {
+      const selectedIdx = navRef.current.selectedIndex;
       exhibitEntries.forEach((mesh, idx) => {
-        if (mesh.userData.loaded) return;
-        if (Math.abs(mesh.userData.t - currentT) < 0.24) {
+        const dist = Math.abs(mesh.userData.t - currentT);
+        if (!mesh.userData.loaded && dist < 0.13) {
           mesh.userData.loaded = true;
           const imgPath = encodeURI(CORRIDOR_EXHIBITS[idx].image);
           textureLoader.load(imgPath, (tex) => {
+            if (!mesh.userData.loaded) {
+              tex.dispose();
+              return;
+            }
             tex.colorSpace = THREE.SRGBColorSpace;
-            loadedTextures.push(tex);
+            loadedTextures.set(idx, tex);
             mesh.material.map = tex;
             mesh.material.color.set('#ffffff');
             mesh.material.needsUpdate = true;
           });
+        } else if (mesh.userData.loaded && dist > 0.24 && idx !== selectedIdx) {
+          mesh.userData.loaded = false;
+          const oldTex = loadedTextures.get(idx);
+          if (oldTex) {
+            oldTex.dispose();
+            loadedTextures.delete(idx);
+          }
+          mesh.material.map = null;
+          mesh.material.color.set('#0b246b');
+          mesh.material.needsUpdate = true;
         }
       });
     };
@@ -309,7 +332,7 @@ export default function Corredor3DView({ setView }) {
     const onWheel = (e) => {
       e.preventDefault();
       if (navRef.current.selectedIndex !== -1) return;
-      navRef.current.targetT = Math.max(0.01, Math.min(0.97, navRef.current.targetT + e.deltaY * 0.00018));
+      navRef.current.targetT = Math.max(0.005, Math.min(0.985, navRef.current.targetT + e.deltaY * 0.000095));
     };
 
     const onPointerDown = (e) => {
@@ -366,7 +389,7 @@ export default function Corredor3DView({ setView }) {
       if (Math.abs(dy) >= Math.abs(dx)) {
         // Swipe arriba (dy < 0) avanza hacia adelante; Swipe abajo (dy > 0) retrocede
         if (navRef.current.selectedIndex === -1) {
-          navRef.current.targetT = Math.max(0.01, Math.min(0.97, navRef.current.targetT - dy * 0.00055));
+          navRef.current.targetT = Math.max(0.005, Math.min(0.985, navRef.current.targetT - dy * 0.00028));
         }
       } else {
         navRef.current.targetYaw = Math.max(-0.75, Math.min(0.75, navRef.current.targetYaw - dx * 0.004));
@@ -443,10 +466,10 @@ export default function Corredor3DView({ setView }) {
       // Teclado W/S o flechas
       if (s.selectedIndex === -1) {
         if (s.keys.has('arrowup') || s.keys.has('w')) {
-          s.targetT = Math.min(0.97, s.targetT + 0.0022);
+          s.targetT = Math.min(0.985, s.targetT + 0.0011);
         }
         if (s.keys.has('arrowdown') || s.keys.has('s')) {
-          s.targetT = Math.max(0.01, s.targetT - 0.0022);
+          s.targetT = Math.max(0.005, s.targetT - 0.0011);
         }
       }
 
@@ -513,6 +536,7 @@ export default function Corredor3DView({ setView }) {
       planeGeo.dispose();
       exhibitEntries.forEach((m) => m.material.dispose());
       loadedTextures.forEach((t) => t.dispose());
+      loadedTextures.clear();
       renderer.dispose();
     };
   }, [openExhibit]);
@@ -528,7 +552,7 @@ export default function Corredor3DView({ setView }) {
         {/* Indicador minimalista lateral en líneas horizontales naranjas */}
         <nav
           aria-label="Progreso del corredor"
-          className="fixed right-3 sm:right-5 top-1/2 -translate-y-1/2 z-20 flex flex-col items-end gap-2"
+          className="fixed right-3 sm:right-5 top-1/2 -translate-y-1/2 z-20 flex flex-col items-end gap-[3px] max-h-[72vh]"
         >
           {CORRIDOR_EXHIBITS.map((ex, idx) => {
             const isActive = idx === nearestIndex;
@@ -537,15 +561,15 @@ export default function Corredor3DView({ setView }) {
                 key={ex.id}
                 type="button"
                 onClick={() => jumpToExhibit(idx)}
-                title={ex.title}
+                title={`${String(ex.order).padStart(2, '0')} · ${ex.title}`}
                 aria-label={`Ir a ${ex.title}`}
-                className="group py-1 pl-3 flex items-center justify-end cursor-pointer"
+                className="group py-[2px] pl-3 flex items-center justify-end cursor-pointer"
               >
                 <span
-                  className={`block h-[2px] rounded-full bg-verse-orange transition-all duration-300 ${
+                  className={`block h-[1.5px] rounded-full bg-verse-orange transition-all duration-300 ${
                     isActive
                       ? 'w-7 opacity-100 shadow-[0_0_8px_rgba(237,98,46,0.9)]'
-                      : 'w-3 opacity-40 group-hover:w-5 group-hover:opacity-80'
+                      : 'w-2.5 opacity-35 group-hover:w-5 group-hover:opacity-80'
                   }`}
                 />
               </button>
