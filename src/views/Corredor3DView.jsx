@@ -1,393 +1,360 @@
 import React, { useEffect, useRef, useState, useCallback } from 'react';
 import * as THREE from 'three';
-import { Compass, Play, Pause, X, ArrowRight, Sparkles } from 'lucide-react';
+import { X, ArrowRight } from 'lucide-react';
+import { CORRIDOR_EXHIBITS } from '../data/corridorExhibits';
 
-const EXHIBITS = [
-  {
-    id: 'identidad',
-    title: 'El Ojo Guardián',
-    tag: 'Identidad & Simbolismo',
-    image: '/assets/logo/VERSE LOGO FONDO.webp',
-    accent: '#1ECFF8',
-    side: -1,
-    z: -10,
-    desc: 'El origen visual de VERSE Estudio. Una síntesis entre la cosmovisión andina y el diseño contemporáneo que observa, protege y proyecta historias con propósito.',
-    ctaLabel: 'Explorar el Estudio',
-    ctaView: 'estudio'
-  },
-  {
-    id: 'kusillo',
-    title: 'Kusillo: Espíritu Andino',
-    tag: 'Fotografía & Folklore',
-    image: '/assets/portfolio/Kusillo -107.webp',
-    accent: '#ed622e',
-    side: 1,
-    z: -18,
-    desc: 'Documentación visual de la danza y simbolismo del Kusillo. Contraste dramático y narrativa viva desde el corazón de los Andes.',
-    ctaLabel: 'Ver Experiencias',
-    ctaView: 'experiencias'
-  },
-  {
-    id: 'noche-museos',
-    title: 'Noche de Museos',
-    tag: 'Exhibición Inmersiva',
-    image: '/assets/noche-de-museos/Noche de Museos-68.webp',
-    accent: '#ffd213',
-    side: -1,
-    z: -26,
-    desc: 'Instalaciones donde la fotografía, la música étnica experimental y la bioluminiscencia convergen para despertar los sentidos.',
-    ctaLabel: 'Vivir Experiencias',
-    ctaView: 'experiencias'
-  },
-  {
-    id: 'cotapata',
-    title: 'Cotapata: Tierra Sagrada',
-    tag: 'Documental & Naturaleza',
-    image: '/assets/portfolio/Cotapata -09.webp',
-    accent: '#1ECFF8',
-    side: 1,
-    z: -34,
-    desc: 'Exploración cinematográfica entre la niebla y las montañas bolivianas, capturando la conexión profunda entre territorio y memoria.',
-    ctaLabel: 'Conocer el Estudio',
-    ctaView: 'estudio'
-  },
-  {
-    id: 'busca-la-luz',
-    title: 'Busca la Luz',
-    tag: 'Dirección Cinematográfica',
-    image: '/assets/portfolio/Busca la Luz.webp',
-    accent: '#ffd213',
-    side: -1,
-    z: -42,
-    desc: 'Psicología del color, luz dorada y composición estratégica diseñada para transformar identidades en relatos que trascienden.',
-    ctaLabel: 'Ver Estudio',
-    ctaView: 'estudio'
-  },
-  {
-    id: 'ses-dajornix',
-    title: 'Ses. Dajornix',
-    tag: 'Cultura & Performance',
-    image: '/assets/portfolio/Ses.Dajornix-38.webp',
-    accent: '#8723A1',
-    side: 1,
-    z: -50,
-    desc: 'Colaboraciones escénicas y sesiones audiovisuales junto a músicos alternativos y artistas visuales emergentes.',
-    ctaLabel: 'Ver Experiencias',
-    ctaView: 'experiencias'
-  },
-  {
-    id: 'portal-ancestral',
-    title: 'El Relato del Tiempo',
-    tag: 'Arte Contemporáneo',
-    image: '/assets/noche-de-museos/Noche de Museos-71.webp',
-    accent: '#1ECFF8',
-    side: -1,
-    z: -58,
-    desc: 'Una ventana hacia la memoria colectiva: piezas que desafían la cultura del olvido a través de la imagen y el sonido.',
-    ctaLabel: 'Explorar Tienda',
-    ctaView: 'tienda'
-  },
-  {
-    id: 'monolito',
-    title: 'Monolito Art Toy',
-    tag: 'Edición Limitada · Tienda',
-    image: '/assets/noche-de-museos/Noche de Museos-70.webp',
-    accent: '#ed622e',
-    side: 1,
-    z: -66,
-    desc: 'Pieza coleccionable inspirada en la geometría sagrada de Tiwanaku. Pintada a mano y numerada por artesanos locales.',
-    ctaLabel: 'Ir a la Tienda',
-    ctaView: 'tienda'
+const TUNNEL_SEGMENTS = 140;
+const HALF_W = 4.6;
+const HALF_H = 2.9;
+const GRID_W = 8;
+const GRID_H = 5;
+
+function getStableFrame(curve, t) {
+  const clampedT = Math.max(0.0001, Math.min(0.9999, t));
+  const pos = curve.getPointAt(clampedT);
+  const tangent = curve.getTangentAt(clampedT).normalize();
+  const worldUp = new THREE.Vector3(0, 1, 0);
+  const right = new THREE.Vector3().crossVectors(tangent, worldUp).normalize();
+  const up = new THREE.Vector3().crossVectors(right, tangent).normalize();
+  return { pos, tangent, right, up };
+}
+
+function buildWindingWireframeGeometry(curve) {
+  const positions = [];
+  const rings = [];
+
+  for (let i = 0; i <= TUNNEL_SEGMENTS; i++) {
+    const t = i / TUNNEL_SEGMENTS;
+    const { pos, right, up } = getStableFrame(curve, t);
+    const ringPts = [];
+
+    // Bottom (left -> right)
+    for (let s = 0; s < GRID_W; s++) {
+      const u = -1 + (2 * s) / GRID_W;
+      ringPts.push(pos.clone().addScaledVector(right, u * HALF_W).addScaledVector(up, -HALF_H));
+    }
+    // Right (bottom -> top)
+    for (let s = 0; s < GRID_H; s++) {
+      const v = -1 + (2 * s) / GRID_H;
+      ringPts.push(pos.clone().addScaledVector(right, HALF_W).addScaledVector(up, v * HALF_H));
+    }
+    // Top (right -> left)
+    for (let s = 0; s < GRID_W; s++) {
+      const u = 1 - (2 * s) / GRID_W;
+      ringPts.push(pos.clone().addScaledVector(right, u * HALF_W).addScaledVector(up, HALF_H));
+    }
+    // Left (top -> bottom)
+    for (let s = 0; s < GRID_H; s++) {
+      const v = 1 - (2 * s) / GRID_H;
+      ringPts.push(pos.clone().addScaledVector(right, -HALF_W).addScaledVector(up, v * HALF_H));
+    }
+
+    rings.push(ringPts);
   }
-];
 
-const Z_MAX = 4;
-const Z_MIN = -74;
+  const ptsPerRing = rings[0].length;
+  for (let i = 0; i <= TUNNEL_SEGMENTS; i++) {
+    const ring = rings[i];
+    // Ring perimeter segments
+    for (let j = 0; j < ptsPerRing; j++) {
+      const a = ring[j];
+      const b = ring[(j + 1) % ptsPerRing];
+      positions.push(a.x, a.y, a.z, b.x, b.y, b.z);
+    }
+    // Longitudinal segments connecting to next ring
+    if (i < TUNNEL_SEGMENTS) {
+      const nextRing = rings[i + 1];
+      for (let j = 0; j < ptsPerRing; j++) {
+        const a = ring[j];
+        const b = nextRing[j];
+        positions.push(a.x, a.y, a.z, b.x, b.y, b.z);
+      }
+    }
+  }
+
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  return { geometry, totalVertices: positions.length / 3 };
+}
 
 export default function Corredor3DView({ setView }) {
   const stageRef = useRef(null);
   const canvasRef = useRef(null);
+  const exhibitMeshesRef = useRef([]);
+  const curveRef = useRef(null);
 
-  const stateRef = useRef({
-    targetZ: 2,
-    currentZ: 2,
+  const navRef = useRef({
+    targetT: 0.02,
+    currentT: 0.02,
     targetYaw: 0,
     targetPitch: 0,
     currentYaw: 0,
     currentPitch: 0,
-    autoTour: false,
     isDragging: false,
     lastX: 0,
     lastY: 0,
     moved: false,
-    keys: new Set()
+    touchStartX: 0,
+    touchStartY: 0,
+    touchMoved: false,
+    keys: new Set(),
+    selectedIndex: -1
   });
 
-  const [depthPct, setDepthPct] = useState(0);
-  const [autoTour, setAutoTour] = useState(false);
-  const [activeStation, setActiveStation] = useState(0);
+  const [nearestIndex, setNearestIndex] = useState(0);
   const [selectedExhibit, setSelectedExhibit] = useState(null);
+  const [modalVisible, setModalVisible] = useState(false);
 
-  const focusExhibit = useCallback((idx) => {
-    const item = EXHIBITS[idx];
+  const openExhibit = useCallback((idx) => {
+    const item = CORRIDOR_EXHIBITS[idx];
     if (!item) return;
-    stateRef.current.autoTour = false;
-    setAutoTour(false);
-    stateRef.current.targetZ = Math.min(Z_MAX, Math.max(Z_MIN, item.z + 4.8));
-    stateRef.current.targetYaw = item.side * -0.46;
-    stateRef.current.targetPitch = 0.03;
-    setActiveStation(idx + 1);
+    navRef.current.selectedIndex = idx;
+    navRef.current.targetT = Math.max(0.01, item.t - 0.032);
+    navRef.current.targetYaw = item.surface === 'left' ? 0.22 : item.surface === 'right' ? -0.22 : 0;
+    navRef.current.targetPitch = item.surface === 'ceiling' ? 0.25 : 0;
+    setNearestIndex(idx);
     setSelectedExhibit(item);
+    requestAnimationFrame(() => setModalVisible(true));
   }, []);
 
-  const jumpToStart = useCallback(() => {
-    stateRef.current.autoTour = false;
-    setAutoTour(false);
-    stateRef.current.targetZ = 2;
-    stateRef.current.targetYaw = 0;
-    stateRef.current.targetPitch = 0;
-    setActiveStation(0);
-    setSelectedExhibit(null);
+  const closeExhibit = useCallback(() => {
+    setModalVisible(false);
+    navRef.current.selectedIndex = -1;
+    setTimeout(() => {
+      if (navRef.current.selectedIndex === -1) {
+        setSelectedExhibit(null);
+      }
+    }, 280);
   }, []);
 
-  const jumpToMonolith = useCallback(() => {
-    stateRef.current.autoTour = false;
-    setAutoTour(false);
-    stateRef.current.targetZ = Z_MIN + 3;
-    stateRef.current.targetYaw = 0;
-    stateRef.current.targetPitch = 0.05;
-    setActiveStation(EXHIBITS.length + 1);
-    setSelectedExhibit(null);
-  }, []);
+  const jumpToExhibit = useCallback((idx) => {
+    const item = CORRIDOR_EXHIBITS[idx];
+    if (!item) return;
+    closeExhibit();
+    navRef.current.targetT = Math.max(0.01, item.t - 0.035);
+    navRef.current.targetYaw = 0;
+    navRef.current.targetPitch = 0;
+    setNearestIndex(idx);
+  }, [closeExhibit]);
 
-  const toggleAutoTour = useCallback(() => {
-    setAutoTour((prev) => {
-      const next = !prev;
-      stateRef.current.autoTour = next;
-      if (next) setSelectedExhibit(null);
-      return next;
-    });
-  }, []);
+  useEffect(() => {
+    const handleEsc = (e) => {
+      if (e.key === 'Escape') closeExhibit();
+    };
+    window.addEventListener('keydown', handleEsc);
+    return () => window.removeEventListener('keydown', handleEsc);
+  }, [closeExhibit]);
 
   useEffect(() => {
     const container = stageRef.current;
     const canvas = canvasRef.current;
     if (!container || !canvas) return;
 
+    // 1. Escena en azul abismal #01081f
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color('#010c30');
-    scene.fog = new THREE.FogExp2('#010c30', 0.02);
+    scene.background = new THREE.Color('#01081f');
+    scene.fog = new THREE.FogExp2('#01081f', 0.024);
 
     const width = container.clientWidth || window.innerWidth;
     const height = container.clientHeight || window.innerHeight;
-    const camera = new THREE.PerspectiveCamera(62, width / height, 0.1, 150);
-    camera.position.set(0, 1.75, stateRef.current.currentZ);
+    const camera = new THREE.PerspectiveCamera(64, width / height, 0.1, 120);
 
     const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
     renderer.setSize(width, height);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
 
-    const raycaster = new THREE.Raycaster();
-    const interactiveMeshes = [];
-    const loadedTextures = [];
+    // 2. Trayectoria serpenteante suave
+    const curve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(0, 0, 0),
+      new THREE.Vector3(2.8, 0.4, -22),
+      new THREE.Vector3(-4.2, -0.3, -45),
+      new THREE.Vector3(3.5, 0.5, -70),
+      new THREE.Vector3(-3.8, -0.2, -96),
+      new THREE.Vector3(2.6, 0.3, -122),
+      new THREE.Vector3(-1.5, 0, -148)
+    ]);
+    curveRef.current = curve;
 
-    // Iluminación
-    scene.add(new THREE.AmbientLight('#8fb8ff', 0.8));
-
-    const cyanLight = new THREE.PointLight('#1ECFF8', 2.4, 50);
-    cyanLight.position.set(0, 4.5, -18);
-    scene.add(cyanLight);
-
-    const orangeLight = new THREE.PointLight('#ed622e', 2.2, 50);
-    orangeLight.position.set(0, 4.5, -46);
-    scene.add(orangeLight);
-
-    const goldLight = new THREE.PointLight('#ffd213', 3.0, 40);
-    goldLight.position.set(0, 3.8, -76);
-    scene.add(goldLight);
-
-    // Piso y cuadrícula
-    const floorGeo = new THREE.PlaneGeometry(16, 100);
-    const floorMat = new THREE.MeshStandardMaterial({ color: '#021247', roughness: 0.35, metalness: 0.65 });
-    const floor = new THREE.Mesh(floorGeo, floorMat);
-    floor.rotation.x = -Math.PI / 2;
-    floor.position.set(0, 0, -38);
-    scene.add(floor);
-
-    const grid = new THREE.GridHelper(100, 50, '#1ECFF8', '#1d368a');
-    grid.position.set(0, 0.01, -38);
-    scene.add(grid);
-
-    const pathGeo = new THREE.PlaneGeometry(1.8, 86);
-    const pathMat = new THREE.MeshBasicMaterial({ color: '#1ECFF8', transparent: true, opacity: 0.12 });
-    const pathMesh = new THREE.Mesh(pathGeo, pathMat);
-    pathMesh.rotation.x = -Math.PI / 2;
-    pathMesh.position.set(0, 0.02, -38);
-    scene.add(pathMesh);
-
-    // Arcos geométricos
-    const archColors = ['#1ECFF8', '#8723A1', '#ed622e', '#ffd213'];
-    const pillarGeo = new THREE.BoxGeometry(0.18, 5.2, 0.18);
-    const topGeo = new THREE.BoxGeometry(10.58, 0.18, 0.18);
-
-    for (let i = 0; i < 14; i++) {
-      const zPos = -4 - i * 5.5;
-      const color = archColors[i % archColors.length];
-      const archGroup = new THREE.Group();
-      archGroup.position.set(0, 0, zPos);
-
-      const pillarMat = new THREE.MeshStandardMaterial({
-        color: '#061a5c',
-        emissive: color,
-        emissiveIntensity: 0.55,
-        roughness: 0.3
-      });
-
-      const leftPillar = new THREE.Mesh(pillarGeo, pillarMat);
-      leftPillar.position.set(-5.2, 2.6, 0);
-      archGroup.add(leftPillar);
-
-      const rightPillar = new THREE.Mesh(pillarGeo, pillarMat);
-      rightPillar.position.set(5.2, 2.6, 0);
-      archGroup.add(rightPillar);
-
-      const topBeam = new THREE.Mesh(topGeo, pillarMat);
-      topBeam.position.set(0, 5.2, 0);
-      archGroup.add(topBeam);
-
-      scene.add(archGroup);
-    }
-
-    // Obras WebP interactivas
-    const textureLoader = new THREE.TextureLoader();
-    const frameGeo = new THREE.BoxGeometry(3.5, 2.3, 0.14);
-    const artGeo = new THREE.PlaneGeometry(3.2, 2.0);
-
-    EXHIBITS.forEach((exhibit, idx) => {
-      const group = new THREE.Group();
-      group.position.set(exhibit.side * 4.4, 2.25, exhibit.z);
-      group.rotation.y = -exhibit.side * (Math.PI / 2 - 0.18);
-
-      const frameMat = new THREE.MeshStandardMaterial({
-        color: '#031242',
-        emissive: exhibit.accent,
-        emissiveIntensity: 0.35,
-        roughness: 0.25,
-        metalness: 0.7
-      });
-      group.add(new THREE.Mesh(frameGeo, frameMat));
-
-      const tex = textureLoader.load(encodeURI(exhibit.image));
-      tex.colorSpace = THREE.SRGBColorSpace;
-      loadedTextures.push(tex);
-
-      const artMat = new THREE.MeshBasicMaterial({ map: tex });
-      const artMesh = new THREE.Mesh(artGeo, artMat);
-      artMesh.position.z = 0.08;
-      artMesh.userData = { exhibitIndex: idx };
-      group.add(artMesh);
-
-      interactiveMeshes.push(artMesh);
-      scene.add(group);
+    // 3. Retícula 3D envolvente exclusivamente en azul eléctrico brillante
+    const { geometry: wireGeo, totalVertices } = buildWindingWireframeGeometry(curve);
+    wireGeo.setDrawRange(0, 0);
+    const wireMat = new THREE.LineBasicMaterial({
+      color: '#1a75ff',
+      transparent: true,
+      opacity: 0.85
     });
+    const wireMesh = new THREE.LineSegments(wireGeo, wireMat);
+    scene.add(wireMesh);
 
-    // Monolito y Portal al final del corredor
-    const monolithGroup = new THREE.Group();
-    monolithGroup.position.set(0, 0, -78);
+    // 4. Fotografías sin marco en las paredes/techo con lazy loading
+    const textureLoader = new THREE.TextureLoader();
+    const loadedTextures = [];
+    const planeGeo = new THREE.PlaneGeometry(3.4, 2.25);
 
-    const pedestal = new THREE.Mesh(
-      new THREE.CylinderGeometry(1.5, 1.9, 0.6, 8),
-      new THREE.MeshStandardMaterial({ color: '#041247', emissive: '#8723A1', emissiveIntensity: 0.35, metalness: 0.8, roughness: 0.2 })
-    );
-    pedestal.position.y = 0.3;
-    monolithGroup.add(pedestal);
+    const exhibitEntries = CORRIDOR_EXHIBITS.map((exhibit, idx) => {
+      const { pos, right, up, tangent } = getStableFrame(curve, exhibit.t);
+      const basePos = pos.clone();
+      const lookTarget = pos.clone();
 
-    const crystal = new THREE.Mesh(
-      new THREE.OctahedronGeometry(1.15, 0),
-      new THREE.MeshStandardMaterial({ color: '#ffd213', emissive: '#ed622e', emissiveIntensity: 0.65, metalness: 0.5, roughness: 0.15 })
-    );
-    crystal.position.y = 2.25;
-    crystal.scale.set(0.75, 1.45, 0.75);
-    monolithGroup.add(crystal);
+      if (exhibit.surface === 'left') {
+        basePos.addScaledVector(right, -(HALF_W - 0.14));
+        lookTarget.copy(basePos).add(right);
+      } else if (exhibit.surface === 'right') {
+        basePos.addScaledVector(right, HALF_W - 0.14);
+        lookTarget.copy(basePos).sub(right);
+      } else {
+        basePos.addScaledVector(up, HALF_H - 0.14);
+        lookTarget.copy(basePos).sub(up);
+      }
 
-    const portalRing = new THREE.Mesh(
-      new THREE.TorusGeometry(2.7, 0.06, 16, 64),
-      new THREE.MeshBasicMaterial({ color: '#1ECFF8' })
-    );
-    portalRing.position.y = 2.4;
-    monolithGroup.add(portalRing);
+      const mat = new THREE.MeshBasicMaterial({
+        color: '#0b246b',
+        transparent: true,
+        opacity: 0.96,
+        side: THREE.DoubleSide
+      });
 
-    scene.add(monolithGroup);
+      const mesh = new THREE.Mesh(planeGeo, mat);
+      mesh.position.copy(basePos);
+      if (exhibit.surface === 'ceiling') {
+        mesh.up.copy(tangent);
+      } else {
+        mesh.up.copy(up);
+      }
+      mesh.lookAt(lookTarget);
 
-    // Partículas cósmicas
-    const particleCount = 460;
-    const positions = new Float32Array(particleCount * 3);
-    for (let i = 0; i < particleCount; i++) {
-      positions[i * 3] = (Math.random() - 0.5) * 14;
-      positions[i * 3 + 1] = Math.random() * 5.5 + 0.2;
-      positions[i * 3 + 2] = Math.random() * -82 + 5;
-    }
-    const particleGeo = new THREE.BufferGeometry();
-    particleGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
-    const particles = new THREE.Points(
-      particleGeo,
-      new THREE.PointsMaterial({ color: '#1ECFF8', size: 0.08, transparent: true, opacity: 0.7 })
-    );
-    scene.add(particles);
+      const baseQuat = mesh.quaternion.clone();
+      mesh.userData = {
+        exhibitIndex: idx,
+        t: exhibit.t,
+        basePos,
+        baseQuat,
+        tangent: tangent.clone(),
+        loaded: false
+      };
 
-    // Eventos
+      scene.add(mesh);
+      return mesh;
+    });
+    exhibitMeshesRef.current = exhibitEntries;
+
+    const ensureLazyTextures = (currentT) => {
+      exhibitEntries.forEach((mesh, idx) => {
+        if (mesh.userData.loaded) return;
+        if (Math.abs(mesh.userData.t - currentT) < 0.24) {
+          mesh.userData.loaded = true;
+          const imgPath = encodeURI(CORRIDOR_EXHIBITS[idx].image);
+          textureLoader.load(imgPath, (tex) => {
+            tex.colorSpace = THREE.SRGBColorSpace;
+            loadedTextures.push(tex);
+            mesh.material.map = tex;
+            mesh.material.color.set('#ffffff');
+            mesh.material.needsUpdate = true;
+          });
+        }
+      });
+    };
+    ensureLazyTextures(navRef.current.currentT);
+
+    // 5. Eventos de interacción (Desktop + Mobile Swipe)
+    const raycaster = new THREE.Raycaster();
+
+    const pickExhibitAt = (clientX, clientY) => {
+      const rect = canvas.getBoundingClientRect();
+      const pointer = new THREE.Vector2(
+        ((clientX - rect.left) / rect.width) * 2 - 1,
+        -((clientY - rect.top) / rect.height) * 2 + 1
+      );
+      raycaster.setFromCamera(pointer, camera);
+      const hits = raycaster.intersectObjects(exhibitEntries);
+      if (hits.length > 0) {
+        openExhibit(hits[0].object.userData.exhibitIndex);
+      }
+    };
+
     const onWheel = (e) => {
       e.preventDefault();
-      stateRef.current.autoTour = false;
-      setAutoTour(false);
-      stateRef.current.targetZ = Math.min(Z_MAX, Math.max(Z_MIN, stateRef.current.targetZ - e.deltaY * 0.012));
+      if (navRef.current.selectedIndex !== -1) return;
+      navRef.current.targetT = Math.max(0.01, Math.min(0.97, navRef.current.targetT + e.deltaY * 0.00018));
     };
 
     const onPointerDown = (e) => {
-      stateRef.current.isDragging = true;
-      stateRef.current.moved = false;
-      stateRef.current.lastX = e.clientX;
-      stateRef.current.lastY = e.clientY;
+      if (e.pointerType === 'touch') return;
+      navRef.current.isDragging = true;
+      navRef.current.moved = false;
+      navRef.current.lastX = e.clientX;
+      navRef.current.lastY = e.clientY;
     };
 
     const onPointerMove = (e) => {
-      if (!stateRef.current.isDragging) return;
-      const dx = e.clientX - stateRef.current.lastX;
-      const dy = e.clientY - stateRef.current.lastY;
-      if (Math.abs(dx) > 3 || Math.abs(dy) > 3) stateRef.current.moved = true;
-      stateRef.current.lastX = e.clientX;
-      stateRef.current.lastY = e.clientY;
-      stateRef.current.targetYaw = Math.max(-0.85, Math.min(0.85, stateRef.current.targetYaw - dx * 0.0035));
-      stateRef.current.targetPitch = Math.max(-0.35, Math.min(0.45, stateRef.current.targetPitch - dy * 0.003));
+      if (e.pointerType === 'touch' || !navRef.current.isDragging) return;
+      const dx = e.clientX - navRef.current.lastX;
+      const dy = e.clientY - navRef.current.lastY;
+      if (Math.abs(dx) > 4 || Math.abs(dy) > 4) navRef.current.moved = true;
+      navRef.current.lastX = e.clientX;
+      navRef.current.lastY = e.clientY;
+      navRef.current.targetYaw = Math.max(-0.75, Math.min(0.75, navRef.current.targetYaw - dx * 0.003));
+      navRef.current.targetPitch = Math.max(-0.4, Math.min(0.45, navRef.current.targetPitch - dy * 0.003));
     };
 
     const onPointerUp = (e) => {
-      if (stateRef.current.isDragging && !stateRef.current.moved) {
-        const rect = canvas.getBoundingClientRect();
-        const mouse = new THREE.Vector2(
-          ((e.clientX - rect.left) / rect.width) * 2 - 1,
-          -((e.clientY - rect.top) / rect.height) * 2 + 1
-        );
-        raycaster.setFromCamera(mouse, camera);
-        const hits = raycaster.intersectObjects(interactiveMeshes);
-        if (hits.length > 0) {
-          focusExhibit(hits[0].object.userData.exhibitIndex);
-        }
+      if (e.pointerType === 'touch') return;
+      if (navRef.current.isDragging && !navRef.current.moved) {
+        pickExhibitAt(e.clientX, e.clientY);
       }
-      stateRef.current.isDragging = false;
+      navRef.current.isDragging = false;
+    };
+
+    // Gestos táctiles dedicados: Swipe up avanza, Swipe down retrocede, Horizontal rota cámara
+    const onTouchStart = (e) => {
+      if (e.touches.length !== 1) return;
+      const t = e.touches[0];
+      navRef.current.touchStartX = t.clientX;
+      navRef.current.touchStartY = t.clientY;
+      navRef.current.lastX = t.clientX;
+      navRef.current.lastY = t.clientY;
+      navRef.current.touchMoved = false;
+    };
+
+    const onTouchMove = (e) => {
+      if (e.touches.length !== 1) return;
+      e.preventDefault();
+      const t = e.touches[0];
+      const dx = t.clientX - navRef.current.lastX;
+      const dy = t.clientY - navRef.current.lastY;
+      navRef.current.lastX = t.clientX;
+      navRef.current.lastY = t.clientY;
+
+      if (Math.abs(t.clientX - navRef.current.touchStartX) > 8 || Math.abs(t.clientY - navRef.current.touchStartY) > 8) {
+        navRef.current.touchMoved = true;
+      }
+
+      if (Math.abs(dy) >= Math.abs(dx)) {
+        // Swipe arriba (dy < 0) avanza hacia adelante; Swipe abajo (dy > 0) retrocede
+        if (navRef.current.selectedIndex === -1) {
+          navRef.current.targetT = Math.max(0.01, Math.min(0.97, navRef.current.targetT - dy * 0.00055));
+        }
+      } else {
+        navRef.current.targetYaw = Math.max(-0.75, Math.min(0.75, navRef.current.targetYaw - dx * 0.004));
+      }
+    };
+
+    const onTouchEnd = (e) => {
+      if (!navRef.current.touchMoved && e.changedTouches.length === 1) {
+        const t = e.changedTouches[0];
+        pickExhibitAt(t.clientX, t.clientY);
+      }
     };
 
     const onKeyDown = (e) => {
       if (['ArrowUp', 'ArrowDown', 'w', 'W', 's', 'S'].includes(e.key)) {
-        stateRef.current.keys.add(e.key.toLowerCase());
-        stateRef.current.autoTour = false;
-        setAutoTour(false);
+        navRef.current.keys.add(e.key.toLowerCase());
       }
     };
 
     const onKeyUp = (e) => {
-      stateRef.current.keys.delete(e.key.toLowerCase());
+      navRef.current.keys.delete(e.key.toLowerCase());
     };
 
     const onResize = () => {
@@ -403,50 +370,95 @@ export default function Corredor3DView({ setView }) {
     canvas.addEventListener('pointerdown', onPointerDown);
     window.addEventListener('pointermove', onPointerMove);
     window.addEventListener('pointerup', onPointerUp);
+    canvas.addEventListener('touchstart', onTouchStart, { passive: true });
+    canvas.addEventListener('touchmove', onTouchMove, { passive: false });
+    canvas.addEventListener('touchend', onTouchEnd, { passive: true });
     window.addEventListener('keydown', onKeyDown);
     window.addEventListener('keyup', onKeyUp);
     window.addEventListener('resize', onResize);
 
+    // 6. Loop principal + animación de construcción inicial
     let animId = null;
-    let lastReportedPct = -1;
+    const startTime = performance.now();
+    const BUILD_DURATION = 2200;
+    let lastNearest = 0;
 
-    const animate = (time) => {
+    const camLookMatrix = new THREE.Matrix4();
+    const baseCamQuat = new THREE.Quaternion();
+    const offsetEuler = new THREE.Euler(0, 0, 0, 'YXZ');
+    const offsetQuat = new THREE.Quaternion();
+    const peeledPos = new THREE.Vector3();
+    const peeledQuat = new THREE.Quaternion();
+
+    const animate = (now) => {
       animId = requestAnimationFrame(animate);
-      const s = stateRef.current;
+      const elapsed = now - startTime;
+      const s = navRef.current;
 
-      if (s.keys.has('arrowup') || s.keys.has('w')) {
-        s.targetZ = Math.max(Z_MIN, s.targetZ - 0.18);
-      }
-      if (s.keys.has('arrowdown') || s.keys.has('s')) {
-        s.targetZ = Math.min(Z_MAX, s.targetZ + 0.18);
-      }
-
-      if (s.autoTour) {
-        s.targetZ -= 0.045;
-        if (s.targetZ <= Z_MIN + 1) s.targetZ = Z_MAX;
-        s.targetYaw = Math.sin(time * 0.0005) * 0.22;
-        s.targetPitch = 0.02;
+      // Animación de construcción inicial (trazado progresivo + parpadeo eléctrico)
+      if (elapsed < BUILD_DURATION) {
+        const progress = Math.min(1, elapsed / BUILD_DURATION);
+        const eased = 1 - Math.pow(1 - progress, 2.2);
+        wireGeo.setDrawRange(0, Math.floor(totalVertices * eased));
+        const flicker = Math.sin(elapsed * 0.045) * 0.22;
+        wireMat.opacity = Math.max(0.28, Math.min(0.95, 0.72 + flicker));
+      } else {
+        wireGeo.setDrawRange(0, totalVertices);
+        wireMat.opacity += (0.85 - wireMat.opacity) * 0.08;
       }
 
-      s.currentZ += (s.targetZ - s.currentZ) * 0.08;
+      // Teclado W/S o flechas
+      if (s.selectedIndex === -1) {
+        if (s.keys.has('arrowup') || s.keys.has('w')) {
+          s.targetT = Math.min(0.97, s.targetT + 0.0022);
+        }
+        if (s.keys.has('arrowdown') || s.keys.has('s')) {
+          s.targetT = Math.max(0.01, s.targetT - 0.0022);
+        }
+      }
+
+      s.currentT += (s.targetT - s.currentT) * 0.08;
       s.currentYaw += (s.targetYaw - s.currentYaw) * 0.08;
       s.currentPitch += (s.targetPitch - s.currentPitch) * 0.08;
 
-      camera.position.z = s.currentZ;
-      camera.rotation.order = 'YXZ';
-      camera.rotation.y = s.currentYaw;
-      camera.rotation.x = s.currentPitch;
+      const { pos: camPos, tangent, up } = getStableFrame(curve, s.currentT);
+      camera.position.copy(camPos);
 
-      const pct = Math.max(0, Math.min(100, Math.round(((Z_MAX - s.currentZ) / (Z_MAX - Z_MIN)) * 100)));
-      if (pct !== lastReportedPct) {
-        lastReportedPct = pct;
-        setDepthPct(pct);
+      camLookMatrix.lookAt(camPos, camPos.clone().add(tangent), up);
+      baseCamQuat.setFromRotationMatrix(camLookMatrix);
+      offsetEuler.set(s.currentPitch, s.currentYaw, 0, 'YXZ');
+      offsetQuat.setFromEuler(offsetEuler);
+      camera.quaternion.copy(baseCamQuat).multiply(offsetQuat);
+
+      ensureLazyTextures(s.currentT);
+
+      // Despegue fluido de la obra seleccionada
+      exhibitEntries.forEach((mesh, idx) => {
+        if (idx === s.selectedIndex) {
+          peeledPos.copy(camPos).addScaledVector(tangent, 4.2);
+          peeledQuat.copy(camera.quaternion);
+          mesh.position.lerp(peeledPos, 0.12);
+          mesh.quaternion.slerp(peeledQuat, 0.12);
+        } else {
+          mesh.position.lerp(mesh.userData.basePos, 0.1);
+          mesh.quaternion.slerp(mesh.userData.baseQuat, 0.1);
+        }
+      });
+
+      // Índice de obra más cercana
+      let bestIdx = 0;
+      let bestDist = Infinity;
+      for (let i = 0; i < CORRIDOR_EXHIBITS.length; i++) {
+        const d = Math.abs(CORRIDOR_EXHIBITS[i].t - s.currentT);
+        if (d < bestDist) {
+          bestDist = d;
+          bestIdx = i;
+        }
       }
-
-      crystal.rotation.y = time * 0.0008;
-      crystal.position.y = 2.25 + Math.sin(time * 0.002) * 0.15;
-      portalRing.rotation.z = time * 0.0004;
-      particles.rotation.z = Math.sin(time * 0.0002) * 0.06;
+      if (bestIdx !== lastNearest) {
+        lastNearest = bestIdx;
+        setNearestIndex(bestIdx);
+      }
 
       renderer.render(scene, camera);
     };
@@ -459,114 +471,124 @@ export default function Corredor3DView({ setView }) {
       canvas.removeEventListener('pointerdown', onPointerDown);
       window.removeEventListener('pointermove', onPointerMove);
       window.removeEventListener('pointerup', onPointerUp);
+      canvas.removeEventListener('touchstart', onTouchStart);
+      canvas.removeEventListener('touchmove', onTouchMove);
+      canvas.removeEventListener('touchend', onTouchEnd);
       window.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('keyup', onKeyUp);
       window.removeEventListener('resize', onResize);
+      wireGeo.dispose();
+      wireMat.dispose();
+      planeGeo.dispose();
+      exhibitEntries.forEach((m) => m.material.dispose());
       loadedTextures.forEach((t) => t.dispose());
       renderer.dispose();
     };
-  }, [focusExhibit]);
+  }, [openExhibit]);
+
+  const activeExhibit = CORRIDOR_EXHIBITS[nearestIndex] || CORRIDOR_EXHIBITS[0];
+  const indexLabel = `${String(nearestIndex + 1).padStart(2, '0')} / ${String(CORRIDOR_EXHIBITS.length).padStart(2, '0')}`;
 
   return (
-    <section className="relative w-full h-screen min-h-[600px] bg-verse-bg overflow-hidden animate-fade-in">
+    <section className="relative w-full h-screen min-h-[600px] bg-[#01081f] overflow-hidden select-none">
       <div ref={stageRef} className="relative w-full h-full">
         <canvas ref={canvasRef} className="block w-full h-full cursor-grab active:cursor-grabbing touch-none" />
 
-        {/* HUD Superior */}
-        <div className="absolute top-20 left-4 right-4 sm:top-6 sm:left-24 sm:right-6 flex flex-wrap justify-between items-start gap-3 pointer-events-none z-20">
-          <div className="pointer-events-auto glass-panel-heavy border border-verse-cyan/30 rounded-2xl px-4 py-3 shadow-2xl">
-            <div className="flex items-center gap-2 text-verse-cyan text-xs font-bold uppercase tracking-widest mb-0.5">
-              <Compass size={14} />
-              <span>Corredor 3D · Galería Inmersiva</span>
-            </div>
-            <p className="text-xs text-gray-300">
-              Recorrido: <strong className="text-white">{depthPct}%</strong> · Haz clic en cualquier obra
-            </p>
-          </div>
-
-          <div className="pointer-events-auto flex flex-wrap gap-1.5 glass-panel-heavy border border-white/10 rounded-full p-1.5 shadow-xl">
-            <button
-              type="button"
-              onClick={jumpToStart}
-              className={`px-3 py-1 rounded-full text-xs font-semibold transition-all ${
-                activeStation === 0 ? 'bg-verse-cyan text-verse-bg' : 'text-gray-300 hover:text-white'
-              }`}
-            >
-              Inicio
-            </button>
-            {EXHIBITS.map((ex, i) => (
+        {/* Indicador minimalista lateral en líneas horizontales naranjas */}
+        <nav
+          aria-label="Progreso del corredor"
+          className="fixed right-3 sm:right-5 top-1/2 -translate-y-1/2 z-20 flex flex-col items-end gap-2"
+        >
+          {CORRIDOR_EXHIBITS.map((ex, idx) => {
+            const isActive = idx === nearestIndex;
+            return (
               <button
                 key={ex.id}
                 type="button"
-                onClick={() => focusExhibit(i)}
-                className={`px-2.5 py-1 rounded-full text-xs font-semibold transition-all ${
-                  activeStation === i + 1 ? 'bg-verse-cyan text-verse-bg' : 'text-gray-300 hover:text-white'
-                }`}
+                onClick={() => jumpToExhibit(idx)}
+                title={ex.title}
+                aria-label={`Ir a ${ex.title}`}
+                className="group py-1 pl-3 flex items-center justify-end cursor-pointer"
               >
-                {i + 1}
+                <span
+                  className={`block h-[2px] rounded-full bg-verse-orange transition-all duration-300 ${
+                    isActive
+                      ? 'w-7 opacity-100 shadow-[0_0_8px_rgba(237,98,46,0.9)]'
+                      : 'w-3 opacity-40 group-hover:w-5 group-hover:opacity-80'
+                  }`}
+                />
               </button>
-            ))}
-            <button
-              type="button"
-              onClick={jumpToMonolith}
-              className={`px-3 py-1 rounded-full text-xs font-semibold transition-all ${
-                activeStation === EXHIBITS.length + 1 ? 'bg-verse-yellow text-verse-bg' : 'text-gray-300 hover:text-white'
-              }`}
-            >
-              Monolito
-            </button>
-          </div>
+            );
+          })}
+        </nav>
+
+        {/* Título discreto inferior izquierdo estilo galería */}
+        <div className="pointer-events-none fixed bottom-5 left-5 sm:bottom-8 sm:left-8 z-20 max-w-md">
+          <p className="text-[11px] font-semibold tracking-[0.2em] text-verse-orange mb-1">
+            {indexLabel}
+          </p>
+          <h2 className="text-2xl sm:text-4xl font-serif font-bold text-white tracking-tight leading-none mb-2">
+            {activeExhibit.title}
+          </h2>
+          <p className="text-[10px] sm:text-[11px] uppercase tracking-[0.18em] text-blue-200/60">
+            Scroll o desliza para recorrer · Toca una obra para ampliar
+          </p>
         </div>
 
-        {/* Panel de Información de Obra */}
+        {/* Backdrop Blur + Modal de fotografía completa */}
         {selectedExhibit && (
-          <aside className="absolute right-4 sm:right-6 bottom-20 w-[min(380px,calc(100%-2rem))] glass-panel-heavy border border-verse-cyan/40 rounded-3xl p-6 shadow-2xl z-30 animate-fade-in">
-            <button
-              type="button"
-              onClick={() => setSelectedExhibit(null)}
-              className="absolute top-4 right-4 p-1.5 rounded-full bg-white/5 hover:bg-white/10 text-gray-400 hover:text-white transition-colors"
-              aria-label="Cerrar detalle"
-            >
-              <X size={16} />
-            </button>
-            <span
-              className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest mb-2"
-              style={{ color: selectedExhibit.accent }}
-            >
-              <Sparkles size={12} />
-              {selectedExhibit.tag}
-            </span>
-            <h3 className="text-2xl font-serif font-bold text-white mb-2">{selectedExhibit.title}</h3>
-            <p className="text-sm text-gray-300 leading-relaxed mb-5">{selectedExhibit.desc}</p>
-            <button
-              type="button"
-              onClick={() => setView(selectedExhibit.ctaView)}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-gradient-to-r from-verse-orange to-verse-yellow text-verse-bg font-bold text-xs uppercase tracking-wider hover:scale-105 transition-transform"
-            >
-              <span>{selectedExhibit.ctaLabel}</span>
-              <ArrowRight size={14} />
-            </button>
-          </aside>
-        )}
-
-        {/* HUD Inferior */}
-        <div className="absolute bottom-5 left-4 right-4 sm:left-6 sm:right-6 flex justify-between items-center gap-3 pointer-events-none z-20">
-          <div className="hidden md:block glass-panel-heavy border border-white/10 rounded-full px-4 py-2 text-xs text-gray-300">
-            Scroll o ↑/↓ para avanzar · Arrastra para mirar · Clic en una obra para inspeccionar
-          </div>
-          <button
-            type="button"
-            onClick={toggleAutoTour}
-            className={`pointer-events-auto ml-auto inline-flex items-center gap-2 px-4 py-2.5 rounded-full border text-xs font-bold uppercase tracking-wider transition-all ${
-              autoTour
-                ? 'bg-verse-cyan text-verse-bg border-verse-cyan shadow-[0_0_20px_rgba(30,207,248,0.45)]'
-                : 'glass-panel-heavy text-verse-cyan border-verse-cyan/60 hover:bg-verse-cyan/15'
+          <div
+            onClick={closeExhibit}
+            className={`fixed inset-0 z-40 transition-opacity duration-300 ease-out bg-[#01081f]/50 backdrop-blur-md ${
+              modalVisible ? 'opacity-100' : 'opacity-0'
             }`}
           >
-            {autoTour ? <Pause size={14} /> : <Play size={14} />}
-            <span>{autoTour ? 'Pausar Tour' : 'Tour Automático'}</span>
-          </button>
-        </div>
+            <article
+              onClick={(e) => e.stopPropagation()}
+              className={`fixed left-4 right-4 top-1/2 md:left-auto md:right-12 md:w-[440px] max-h-[84vh] overflow-y-auto rounded-2xl border border-[#1a75ff]/35 bg-[#010c2b]/90 p-5 sm:p-6 shadow-[0_25px_70px_rgba(0,0,0,0.8)] transition-all duration-300 ease-out will-change-transform ${
+                modalVisible
+                  ? 'opacity-100 -translate-y-1/2 scale-100'
+                  : 'opacity-0 -translate-y-[46%] scale-95'
+              }`}
+            >
+              <button
+                type="button"
+                onClick={closeExhibit}
+                aria-label="Cerrar fotografía"
+                className="absolute top-3.5 right-3.5 p-2 rounded-full bg-white/5 hover:bg-white/15 text-gray-300 hover:text-white transition-colors"
+              >
+                <X size={16} />
+              </button>
+
+              <div className="w-full overflow-hidden rounded-xl mb-4 bg-[#01081f]">
+                <img
+                  src={selectedExhibit.image}
+                  alt={selectedExhibit.title}
+                  className="w-full max-h-[42vh] object-contain mx-auto"
+                />
+              </div>
+
+              <span className="block text-[10px] font-bold uppercase tracking-[0.2em] text-verse-orange mb-1.5">
+                {selectedExhibit.tag}
+              </span>
+              <h3 className="text-xl sm:text-2xl font-serif font-bold text-white mb-2">
+                {selectedExhibit.title}
+              </h3>
+              <p className="text-xs sm:text-sm text-blue-100/80 leading-relaxed mb-5">
+                {selectedExhibit.desc}
+              </p>
+
+              <button
+                type="button"
+                onClick={() => setView(selectedExhibit.ctaView)}
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-verse-orange text-white font-semibold text-xs uppercase tracking-wider hover:brightness-110 transition-all"
+              >
+                <span>{selectedExhibit.ctaLabel}</span>
+                <ArrowRight size={14} />
+              </button>
+            </article>
+          </div>
+        )}
       </div>
     </section>
   );
