@@ -2,7 +2,6 @@
 import { Eye, Sparkles, Map, MessageSquare, Film, ArrowRight, Instagram, Youtube, Music, Send, Compass, Users, CheckCircle2 } from 'lucide-react';
 import Button from '../components/Button';
 import SectionHeading from '../components/SectionHeading';
-import RocolaUniversos from '../components/RocolaUniversos';
 import DynamicGalaxyScene from '../components/DynamicGalaxyScene';
 
 const HomeView = ({ setView, onOpenContact }) => {
@@ -84,11 +83,7 @@ const HomeView = ({ setView, onOpenContact }) => {
             <div className="flex flex-col sm:flex-row gap-4 justify-center w-full sm:w-auto">
               <Button 
                 primary 
-                onClick={() => {
-                  const el = document.getElementById('rocola-universos');
-                  if (el) el.scrollIntoView({ behavior: 'smooth' });
-                  else setView('estudio');
-                }} 
+                onClick={() => setView('corredor')} 
                 className="px-8 py-3.5 text-xs uppercase tracking-wider flex items-center justify-center gap-2 shadow-[0_0_25px_rgba(237,98,46,0.4)]"
               >
                 <span>Revivir la Experiencia & Galería</span>
@@ -191,16 +186,7 @@ const HomeView = ({ setView, onOpenContact }) => {
       </section>
 
       {/* ========================================================
-          SECCIÓN 3: LA ROCOLA DE UNIVERSOS (Portfolio Interactivo)
-          "El núcleo visual de la web."
-         ======================================================== */}
-      <section id="rocola-universos" className="py-12 relative z-10 scroll-mt-24">
-        <RocolaUniversos onOpenContact={onOpenContact} />
-      </section>
-
-      {/* ========================================================
-          SECCIÓN 4: EL ECOSISTEMA (Canales y Socios Clave - Business Canvas)
-          "Cómo co-creamos: Dirección estratégica, contenido y producción."
+          SECCIÓN 3: CREEMOS ALGO JUNTOS (Servicios VERSE Estudio)
          ======================================================== */}
       <section className="py-24 px-4 relative z-10 border-t border-white/5 bg-verse-navy/30">
         <div className="max-w-6xl mx-auto">
@@ -208,37 +194,37 @@ const HomeView = ({ setView, onOpenContact }) => {
             {/* Left Narrative Column */}
             <div className="lg:col-span-6 space-y-6">
               <span className="text-xs uppercase tracking-widest text-verse-cyan font-mono font-bold block">
-                EL ECOSISTEMA • BUSINESS CANVAS
+                SERVICIOS • VERSE ESTUDIO
               </span>
               <h2 className="text-3xl md:text-5xl font-black text-white font-sans leading-tight">
                 <span className="font-decorative text-4xl md:text-6xl text-verse-cyan font-normal mr-1">C</span>
-                <span>ómo Co-creamos: Del Concepto al Universo Digital</span>
+                <span>reemos algo juntos</span>
               </h2>
               <p className="text-gray-300 font-light leading-relaxed text-base md:text-lg">
-                Articulamos una red viva de creadores, fundaciones culturales y canales de distribución digital. No solo filmamos: concebimos el modelo integral para que el contenido respire en festivales, instalaciones físicas y plataformas globales.
+                Transformamos ideas en experiencias visuales memorables. Combinamos dirección creativa, estética cinematográfica y estrategia digital para dar vida a proyectos, marcas y relatos con identidad propia.
               </p>
               
-              {/* Co-creation Workflow items */}
+              {/* Core Services */}
               <div className="space-y-4 pt-2">
                 {[
                   {
-                    title: '1. Dirección Estratégica & Semiótica',
-                    desc: 'Investigación del contexto, arquetipo de marca y narrativa conceptual antes de pulsar el botón de grabación.'
+                    title: '1. Producción Audiovisual',
+                    desc: 'Dirección creativa, rodaje cinematográfico, edición y postproducción para piezas audiovisuales de alto impacto que conectan con tu audiencia.'
                   },
                   {
-                    title: '2. Producción Cinematográfica Inmersiva',
-                    desc: 'Rodajes de alta fidelidad, óptica especializada, sonido directo y diseño lumínico bioluminiscente.'
+                    title: '2. Fotografía Conceptual',
+                    desc: 'Dirección de arte, retrato autoral y fotografía narrativa diseñada para capturar la esencia, el simbolismo y la emoción detrás de cada historia.'
                   },
                   {
-                    title: '3. Distribución con Propósito (Instagram / TikTok / Cine)',
-                    desc: 'Adaptación fluida de piezas cinematográficas para redes de alta velocidad sin sacrificar la profundidad de la obra.'
+                    title: '3. Branding y Digitalización de Marca',
+                    desc: 'Construcción de identidad visual, storytelling y ecosistemas digitales integrales para posicionar y proyectar tu marca en el entorno actual.'
                   }
-                ].map((step, sIdx) => (
+                ].map((service, sIdx) => (
                   <div key={sIdx} className="glass-panel p-5 rounded-2xl border border-white/10 flex gap-4 items-start">
                     <CheckCircle2 size={20} className="text-verse-cyan shrink-0 mt-0.5" />
                     <div>
-                      <h4 className="text-white text-sm font-bold font-serif mb-1">{step.title}</h4>
-                      <p className="text-gray-400 text-xs font-light leading-relaxed">{step.desc}</p>
+                      <h4 className="text-white text-sm font-bold font-serif mb-1">{service.title}</h4>
+                      <p className="text-gray-400 text-xs font-light leading-relaxed">{service.desc}</p>
                     </div>
                   </div>
                 ))}
