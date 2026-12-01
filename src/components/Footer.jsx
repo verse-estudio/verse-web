@@ -1,4 +1,4 @@
-import React from 'react';
+﻿import React from 'react';
 import { Eye, Instagram, Youtube, Music, Lock } from 'lucide-react';
 
 const Footer = ({ setView, onOpenContact }) => {
@@ -20,13 +20,13 @@ const Footer = ({ setView, onOpenContact }) => {
           <div className="flex items-center gap-3.5 cursor-pointer group select-none" onClick={() => navigateTo('home')}>
             <div className="relative flex items-center justify-center transition-transform duration-300 group-hover:scale-105">
               <img 
-                src="/assets/logo/official_isotipo_cara.png" 
+                src="/assets/logo/official_isotipo_cara.webp" 
                 alt="VERSE Cara Logo" 
                 className="h-11 w-11 object-contain drop-shadow-[0_0_10px_rgba(30,207,248,0.3)]"
               />
             </div>
             <img 
-              src="/assets/logo/official_logotipo_white.png" 
+              src="/assets/logo/official_logotipo_white.webp" 
               alt="VERSE" 
               className="h-5 object-contain opacity-95 group-hover:opacity-100 transition-opacity"
             />
@@ -78,6 +78,11 @@ const Footer = ({ setView, onOpenContact }) => {
             <li>
               <button onClick={() => navigateTo('experiencias')} className="hover:text-verse-yellow transition-colors hover:translate-x-1 duration-300">
                 Experiencias Verse
+              </button>
+            </li>
+            <li>
+              <button onClick={() => navigateTo('corredor')} className="hover:text-verse-yellow transition-colors hover:translate-x-1 duration-300">
+                Corredor 3D
               </button>
             </li>
             <li>

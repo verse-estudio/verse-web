@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+﻿import React, { useEffect } from 'react';
 import { Menu, X, ShoppingCart, MessageSquare, ArrowRight, Instagram, Youtube, Sparkles } from 'lucide-react';
 import Button from './Button';
 
@@ -23,6 +23,7 @@ const Navigation = ({
     { id: 'home', label: 'Inicio', subtitle: 'El Despertar' },
     { id: 'estudio', label: 'Estudio', subtitle: 'Filosofía y Creación' },
     { id: 'experiencias', label: 'Experiencias', subtitle: 'Instalaciones y Cine' },
+    { id: 'corredor', label: 'Corredor 3D', subtitle: 'Galería Inmersiva' },
     { id: 'tienda', label: 'Tienda', subtitle: 'Piezas y Coleccionables' }
   ];
 
@@ -93,12 +94,12 @@ const Navigation = ({
                   onClick={() => navigateTo('home')}
                 >
                   <img 
-                    src="/assets/logo/official_isotipo_cara.png" 
+                    src="/assets/logo/official_isotipo_cara.webp" 
                     alt="VERSE Logo" 
                     className="w-10 h-10 object-contain drop-shadow-[0_0_12px_rgba(30,207,248,0.5)] group-hover:scale-105 transition-transform"
                   />
                   <img 
-                    src="/assets/logo/official_logotipo_white.png" 
+                    src="/assets/logo/official_logotipo_white.webp" 
                     alt="VERSE" 
                     className="h-5 object-contain"
                   />

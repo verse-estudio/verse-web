@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+﻿import React, { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 
@@ -318,7 +318,7 @@ export default function Verse3DLogoCanvas({
         title="VERSE Estudio Audiovisual - Volver arriba"
       >
         <img 
-          src="/assets/logo/verse_wordmark_straight_white.png" 
+          src="/assets/logo/verse_wordmark_straight_white.webp" 
           alt="VERSE" 
           className="h-5 sm:h-6 md:h-7.5 object-contain filter drop-shadow-[0_2px_14px_rgba(0,0,0,0.9)] brightness-110 group-hover:brightness-125 transition-all" 
         />
@@ -370,7 +370,7 @@ export default function Verse3DLogoCanvas({
         {loadError && (
           <div className="absolute inset-0 flex items-center justify-center z-20">
             <img 
-              src="/assets/logo/official_isotipo_cara.png" 
+              src="/assets/logo/official_isotipo_cara.webp" 
               alt="VERSE 3D Logo Fallback" 
               className="w-3/4 h-3/4 object-contain drop-shadow-[0_0_20px_rgba(30,207,248,0.6)]"
             />

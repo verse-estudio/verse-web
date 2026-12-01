@@ -1,25 +1,25 @@
-import React from 'react';
+﻿import React from 'react';
 import { Eye, Sparkles, Film, ArrowUpRight } from 'lucide-react';
 
 const ArcCarousel = () => {
   const slides = [
     {
       id: 1,
-      src: '/assets/noche-de-museos/Noche de Museos-70.jpg',
+      src: '/assets/noche-de-museos/Noche de Museos-70.webp',
       title: 'Música & Simbolismo',
       icon: Sparkles,
       rotation: '-rotate-12 -translate-y-4 -translate-x-6 scale-90 opacity-60 hover:opacity-90 hover:scale-95'
     },
     {
       id: 2,
-      src: '/assets/noche-de-museos/Noche de Museos-68.jpg',
+      src: '/assets/noche-de-museos/Noche de Museos-68.webp',
       title: 'Portal Ancestral',
       icon: Eye,
       rotation: 'z-10 scale-110 shadow-[0_0_50px_rgba(237,98,46,0.35)]'
     },
     {
       id: 3,
-      src: '/assets/noche-de-museos/Noche de Museos-71.jpg',
+      src: '/assets/noche-de-museos/Noche de Museos-71.webp',
       title: 'Luz y Texturas',
       icon: Film,
       rotation: 'rotate-12 -translate-y-4 translate-x-6 scale-90 opacity-60 hover:opacity-90 hover:scale-95'

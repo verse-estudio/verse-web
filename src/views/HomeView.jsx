@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+﻿import React, { useState } from 'react';
 import { Eye, Sparkles, Map, MessageSquare, Film, ArrowRight, Instagram, Youtube, Music, Send, Compass, Users, CheckCircle2 } from 'lucide-react';
 import Button from '../components/Button';
 import SectionHeading from '../components/SectionHeading';
@@ -282,7 +282,7 @@ const HomeView = ({ setView, onOpenContact }) => {
               <div className="space-y-4">
                 <div className="h-64 rounded-[32px] overflow-hidden border border-white/10 relative group">
                   <img 
-                    src="/assets/portfolio/Kusillo -103.jpg" 
+                    src="/assets/portfolio/Kusillo -103.webp" 
                     alt="Ecosistema VERSE 1" 
                     className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
                   />
@@ -291,7 +291,7 @@ const HomeView = ({ setView, onOpenContact }) => {
                 </div>
                 <div className="h-44 rounded-[32px] overflow-hidden border border-white/10 relative group">
                   <img 
-                    src="/assets/portfolio/Cotapata -12.jpg" 
+                    src="/assets/portfolio/Cotapata -12.webp" 
                     alt="Ecosistema VERSE 2" 
                     className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
                   />
@@ -303,7 +303,7 @@ const HomeView = ({ setView, onOpenContact }) => {
               <div className="space-y-4 pt-8">
                 <div className="h-44 rounded-[32px] overflow-hidden border border-white/10 relative group">
                   <img 
-                    src="/assets/portfolio/Noche de Museos-13.jpg" 
+                    src="/assets/portfolio/Noche de Museos-13.webp" 
                     alt="Ecosistema VERSE 3" 
                     className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
                   />
@@ -312,7 +312,7 @@ const HomeView = ({ setView, onOpenContact }) => {
                 </div>
                 <div className="h-64 rounded-[32px] overflow-hidden border border-white/10 relative group">
                   <img 
-                    src="/assets/portfolio/Ses.Dajornix-38.jpg" 
+                    src="/assets/portfolio/Ses.Dajornix-38.webp" 
                     alt="Ecosistema VERSE 4" 
                     className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
                   />

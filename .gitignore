@@ -16,8 +16,12 @@ dist-ssr
 
 # Environment variables (Crucial: never upload secrets to GitHub)
 .env
-.env.local
-.env.*.local
+.env.*
+!.env.example
+
+# Original PNG images (use optimized WebP versions instead)
+*.png
+*.PNG
 
 # Editor & OS files
 desktop.ini

@@ -8,6 +8,7 @@ import HomeView from './views/HomeView';
 import EstudioView from './views/EstudioView';
 import ExperienciasView from './views/ExperienciasView';
 import TiendaView from './views/TiendaView';
+import Corredor3DView from './views/Corredor3DView';
 import OficinaVirtualPortal from './views/OficinaVirtual';
 import CyanCursorGlow from './components/CyanCursorGlow';
 import Verse3DLogoCanvas from './components/Verse3DLogoCanvas';
@@ -132,6 +133,7 @@ export default function App() {
         {view === 'home' && <HomeView setView={navigateTo} onOpenContact={() => setIsContactOpen(true)} />}
         {view === 'estudio' && <EstudioView />}
         {view === 'experiencias' && <ExperienciasView onOpenContact={() => setIsContactOpen(true)} />}
+        {view === 'corredor' && <Corredor3DView setView={navigateTo} />}
         {view === 'tienda' && (
           <TiendaView 
             onOpenModal={handleOpenProductModal}

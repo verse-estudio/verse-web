@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+﻿import React, { useState } from 'react';
 import { Camera, Sparkles, ChevronRight, Eye, Film, Layers, ArrowLeft, ArrowRight, Play, Users, FolderOpen, Heart, Calendar } from 'lucide-react';
 import SectionHeading from '../components/SectionHeading';
 import Button from '../components/Button';
@@ -15,7 +15,7 @@ const EstudioView = () => {
       role: 'Co-fundador / Director de Arte & Narrativa',
       focus: 'Introspección & Comunicación',
       bio: 'Cineasta y artista visual de La Paz. Su carrera se ha centrado en el rescate de la memoria oral y los símbolos ancestrales bolivianos, traduciéndolos a formatos visuales contemporáneos. Integra la mística y la dirección de arte simbólica en cada proyecto.',
-      avatar: '/assets/noche-de-museos/Noche de Museos-70.jpg', // Utilizing real high-res event portrait
+      avatar: '/assets/noche-de-museos/Noche de Museos-70.webp', // Utilizing real high-res event portrait
       fallbackInitials: 'AK'
     },
     {
@@ -23,7 +23,7 @@ const EstudioView = () => {
       role: 'Co-fundador / Director de Estrategia & Producción',
       focus: 'Conexión & Estrategia',
       bio: 'Productor audiovisual y estratega de Inbound Marketing. Especialista en digitalización y automatización de contenidos creativos. Su misión es crear puentes y asegurar que las obras cinematográficas alcancen el impacto y la exposición real que merecen.',
-      avatar: '/assets/noche-de-museos/Noche de Museos-71.jpg',
+      avatar: '/assets/noche-de-museos/Noche de Museos-71.webp',
       fallbackInitials: 'SC'
     }
   ];
@@ -36,7 +36,7 @@ const EstudioView = () => {
       category: 'Cortometraje & Simbolismo Andino',
       year: '2025',
       desc: 'Dirección cinematográfica sobre la máscara mística del Kusillo. Una introspección visual que aborda el humor andino, el dolor y la memoria ancestral.',
-      image: '/assets/portfolio/Kusillo -107.jpg',
+      image: '/assets/portfolio/Kusillo -107.webp',
       tags: ['Cine Documental', 'Simbolismo', '16mm & 4K']
     },
     {
@@ -45,7 +45,7 @@ const EstudioView = () => {
       category: 'Expedición Arqueológica & Sonido',
       year: '2025',
       desc: 'Exploración en los bosques nublados de los Yungas siguiendo los senderos prehispánicos, con captura bioacústica y fotografía de autor.',
-      image: '/assets/portfolio/Cotapata -09.jpg',
+      image: '/assets/portfolio/Cotapata -09.webp',
       tags: ['Arqueología', 'Bioacústica', 'Yungas']
     },
     {
@@ -54,7 +54,7 @@ const EstudioView = () => {
       category: 'Instalación Inmersiva',
       year: '2025',
       desc: 'Montaje conceptual en La Paz con bioluminiscencia reactiva y frecuencias sonoras andinas para más de 3,500 espectadores.',
-      image: '/assets/portfolio/Noche de Museos-125.jpg',
+      image: '/assets/portfolio/Noche de Museos-125.webp',
       tags: ['Bioluminiscencia', 'Instalación', 'Arte Sonoro']
     },
     {
@@ -63,7 +63,7 @@ const EstudioView = () => {
       category: 'Fotografía de Autor',
       year: '2026',
       desc: 'Serie en claroscuro impresa sobre lienzos de algodón orgánico, explorando las miradas que resguardan la memoria oral boliviana.',
-      image: '/assets/portfolio/Busca la Luz.jpg',
+      image: '/assets/portfolio/Busca la Luz.webp',
       tags: ['Bellas Artes', 'Claroscuro', 'Lienzo Texturizado']
     }
   ];
@@ -300,19 +300,19 @@ const EstudioView = () => {
                 { 
                   title: 'Bitácora Andina: Rostros de Bolivia', 
                   desc: 'Galería de retratos texturizados impresos en lienzos artesanales.', 
-                  image: '/assets/noche-de-museos/Noche de Museos-69.jpg',
+                  image: '/assets/noche-de-museos/Noche de Museos-69.webp',
                   count: '18 Fotografías'
                 },
                 { 
                   title: 'Arquitectura Ancestral Inmortal', 
                   desc: 'Documentación en alto contraste y detalles minimalistas de monolitos andinos.', 
-                  image: '/assets/noche-de-museos/Noche de Museos-71.jpg',
+                  image: '/assets/noche-de-museos/Noche de Museos-71.webp',
                   count: '12 Fotografías'
                 },
                 { 
                   title: 'Mística Bioluminiscente Nocturna', 
                   desc: 'Paisajes fotográficos experimentales de Bolivia expuestos a larga duración.', 
-                  image: '/assets/noche-de-museos/Noche de Museos-68.jpg',
+                  image: '/assets/noche-de-museos/Noche de Museos-68.webp',
                   count: '15 Fotografías'
                 }
               ].map((item, idx) => (
@@ -336,14 +336,14 @@ const EstudioView = () => {
                   title: 'Monolito Art Toy (Limited Concept)',
                   type: 'Concept Art & Diseño de Producto',
                   desc: 'Modelado y diseño del juguete de arte conceptual en vinilo semitranslúcido con materiales que absorben la luz y brillan en la oscuridad (bioluminiscentes).',
-                  image: '/assets/noche-de-museos/Noche de Museos-68.jpg',
+                  image: '/assets/noche-de-museos/Noche de Museos-68.webp',
                   action: 'Ver Detalle Concept'
                 },
                 {
                   title: 'Pre-Sets Cinematográficos VERSE Vol. I',
                   type: 'Color Grading & Edición de Video',
                   desc: 'LUTS de color y esquemas cromáticos personalizados que evocan la mística fría y cálida de los altiplanos bolivianos para editores profesionales.',
-                  image: '/assets/noche-de-museos/Noche de Museos-70.jpg',
+                  image: '/assets/noche-de-museos/Noche de Museos-70.webp',
                   action: 'Explorar Presets'
                 }
               ].map((proj, idx) => (
@@ -370,7 +370,7 @@ const EstudioView = () => {
               <div className="absolute top-0 right-0 w-32 h-32 bg-verse-purple rounded-full mix-blend-screen filter blur-[80px] opacity-10 pointer-events-none" />
               <div className="grid md:grid-cols-2 gap-12 items-center">
                 <div className="relative rounded-[32px] overflow-hidden border border-white/10 h-72 group cursor-pointer shadow-lg">
-                  <img src="/assets/noche-de-museos/Noche de Museos-71.jpg" alt="Making Of Behind Scenes" className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />
+                  <img src="/assets/noche-de-museos/Noche de Museos-71.webp" alt="Making Of Behind Scenes" className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />
                   <div className="absolute inset-0 bg-black/40 flex items-center justify-center">
                     <div className="w-16 h-16 rounded-full bg-white/10 backdrop-blur-md border border-white/20 flex items-center justify-center text-white">
                       <Play size={24} className="ml-1 fill-current" />

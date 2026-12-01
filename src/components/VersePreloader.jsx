@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+﻿import React, { useEffect, useState } from 'react';
 
 /**
  * VersePreloader
@@ -87,7 +87,7 @@ export default function VersePreloader({ isLoaded }) {
           {/* Isotipo del rostro oficial VERSE */}
           <div className="relative z-10 w-20 h-20 sm:w-24 sm:h-24 flex items-center justify-center">
             <img
-              src="/assets/logo/official_isotipo_cara.png"
+              src="/assets/logo/official_isotipo_cara.webp"
               alt="Cargando VERSE"
               className="w-full h-full object-contain filter drop-shadow-[0_0_25px_rgba(30,207,248,0.7)] animate-float"
             />

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+﻿import React, { useState } from 'react';
 import { Eye, Camera, Music, ArrowUpRight, X, Calendar, Sparkles } from 'lucide-react';
 import SectionHeading from '../components/SectionHeading';
 import Button from '../components/Button';
@@ -121,8 +121,8 @@ const ExperienciasView = ({ onOpenContact }) => {
               {/* Visual Grid Column */}
               <div className="lg:col-span-7 grid sm:grid-cols-2 gap-6">
                 {[
-                  { src: '/assets/noche-de-museos/Noche de Museos-68.jpg', title: 'Portal Ancestral', desc: 'Instalaciones de bioluminiscencia y misticismo.' },
-                  { src: '/assets/noche-de-museos/Noche de Museos-71.jpg', title: 'El Relato del Tiempo', desc: 'Exposición inmersiva interactiva en Bolivia.' }
+                  { src: '/assets/noche-de-museos/Noche de Museos-68.webp', title: 'Portal Ancestral', desc: 'Instalaciones de bioluminiscencia y misticismo.' },
+                  { src: '/assets/noche-de-museos/Noche de Museos-71.webp', title: 'El Relato del Tiempo', desc: 'Exposición inmersiva interactiva en Bolivia.' }
                 ].map((img, idx) => (
                   <div 
                     key={idx}
@@ -203,7 +203,7 @@ const ExperienciasView = ({ onOpenContact }) => {
               {/* Visual Grid Column (Image + Interactive Workshop Card) */}
               <div className="lg:col-span-7 grid sm:grid-cols-2 gap-6">
                 {[
-                  { src: '/assets/noche-de-museos/Noche de Museos-69.jpg', title: 'Reflejos del Alma', desc: 'Retratos fotográficos impresos en lienzo texturizado.' }
+                  { src: '/assets/noche-de-museos/Noche de Museos-69.webp', title: 'Reflejos del Alma', desc: 'Retratos fotográficos impresos en lienzo texturizado.' }
                 ].map((img, idx) => (
                   <div 
                     key={idx}
@@ -318,8 +318,8 @@ const ExperienciasView = ({ onOpenContact }) => {
               {/* Visual Grid Column */}
               <div className="lg:col-span-7 grid sm:grid-cols-2 gap-6">
                 {[
-                  { src: '/assets/noche-de-museos/Noche de Museos-70.jpg', title: 'Sintonía Étnica', desc: 'DJs andinos mezclando sonidos experimentales en vivo.' },
-                  { src: '/assets/noche-de-museos/Noche de Museos-72.jpg', title: 'Luz y Sombras', desc: 'Performances de pintura y live painting.' }
+                  { src: '/assets/noche-de-museos/Noche de Museos-70.webp', title: 'Sintonía Étnica', desc: 'DJs andinos mezclando sonidos experimentales en vivo.' },
+                  { src: '/assets/noche-de-museos/Noche de Museos-72.webp', title: 'Luz y Sombras', desc: 'Performances de pintura y live painting.' }
                 ].map((img, idx) => (
                   <div 
                     key={idx}

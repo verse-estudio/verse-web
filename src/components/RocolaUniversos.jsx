@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from 'react';
+﻿import React, { useState, useRef, useEffect } from 'react';
 import { Eye, ArrowUpRight, X, Sparkles, Disc, ChevronLeft, ChevronRight, Play, Film, Calendar, MapPin, Layers } from 'lucide-react';
 import Button from './Button';
 
@@ -12,12 +12,12 @@ const projects = [
     location: 'La Paz, Bolivia',
     color: '#ed622e',
     glowClass: 'shadow-[0_0_50px_rgba(237,98,46,0.6)] border-verse-orange',
-    poster: '/assets/portfolio/Kusillo -107.jpg',
+    poster: '/assets/portfolio/Kusillo -107.webp',
     gallery: [
-      '/assets/portfolio/Kusillo -107.jpg',
-      '/assets/portfolio/Kusillo -103.jpg',
-      '/assets/portfolio/Kusillo -110.jpg',
-      '/assets/portfolio/Kusillo -156.jpg',
+      '/assets/portfolio/Kusillo -107.webp',
+      '/assets/portfolio/Kusillo -103.webp',
+      '/assets/portfolio/Kusillo -110.webp',
+      '/assets/portfolio/Kusillo -156.webp',
     ],
     synopsis: 'Una inmersión cinematográfica en la figura mística del Kusillo, personaje de la cosmovisión andina que encarna la picardía, la catarsis y la inversión del orden establecido. Un viaje visual que desentraña cómo la sátira se convierte en un mecanismo sagrado de resistencia cultural.',
     curation: 'Rodado en película de 16mm y sensores digitales full-frame. Diseño sonoro grabado en vivo durante festividades autóctonas con instrumentos de caña y percusiones de cuero crudo.',
@@ -36,11 +36,11 @@ const projects = [
     location: 'Parque Nacional Cotapata, Yungas',
     color: '#1ECFF8',
     glowClass: 'shadow-[0_0_50px_rgba(30,207,248,0.6)] border-verse-cyan',
-    poster: '/assets/portfolio/Cotapata -09.jpg',
+    poster: '/assets/portfolio/Cotapata -09.webp',
     gallery: [
-      '/assets/portfolio/Cotapata -09.jpg',
-      '/assets/portfolio/Cotapata -12.jpg',
-      '/assets/portfolio/Cotapata -17.jpg',
+      '/assets/portfolio/Cotapata -09.webp',
+      '/assets/portfolio/Cotapata -12.webp',
+      '/assets/portfolio/Cotapata -17.webp',
     ],
     synopsis: 'Registro documental y captura acústica de los caminos prehispánicos que atraviesan los bosques nublados de los Yungas paceños. Una travesía sensorial que sigue las huellas de antiguos caminantes entre neblinas eternas y biodiversidad endémica.',
     curation: 'Microfonía binaural, hidrófonos subacuáticos y fotografía de larga exposición para documentar la humedad, el eco y la atmósfera mística de la montaña.',
@@ -59,12 +59,12 @@ const projects = [
     location: 'Centro Cultural de La Paz',
     color: '#1ECFF8',
     glowClass: 'shadow-[0_0_50px_rgba(30,207,248,0.6)] border-verse-cyan',
-    poster: '/assets/portfolio/Noche de Museos-125.jpg',
+    poster: '/assets/portfolio/Noche de Museos-125.webp',
     gallery: [
-      '/assets/portfolio/Noche de Museos-125.jpg',
-      '/assets/portfolio/Noche de Museos-13.jpg',
-      '/assets/portfolio/Noche de Museos-142.jpg',
-      '/assets/noche-de-museos/Noche de Museos-68.jpg'
+      '/assets/portfolio/Noche de Museos-125.webp',
+      '/assets/portfolio/Noche de Museos-13.webp',
+      '/assets/portfolio/Noche de Museos-142.webp',
+      '/assets/noche-de-museos/Noche de Museos-68.webp'
     ],
     synopsis: 'Instalación interactiva a gran escala concebida para la Noche de Museos. Estructuras de arte textil tradicional andino combinadas con circuitos lumínicos reactivos y frecuencias sonoras binaurales que respondían a la presencia de los visitantes.',
     curation: 'Más de 3,500 personas interactuaron con el portal durante una sola noche, experimentando la fusión entre misticismo ancestral e interactividad contemporánea.',
@@ -83,11 +83,11 @@ const projects = [
     location: 'La Paz & Altiplano',
     color: '#ffd213',
     glowClass: 'shadow-[0_0_50px_rgba(255,210,19,0.6)] border-verse-yellow',
-    poster: '/assets/portfolio/Busca la Luz.jpg',
+    poster: '/assets/portfolio/Busca la Luz.webp',
     gallery: [
-      '/assets/portfolio/Busca la Luz.jpg',
-      '/assets/portfolio/DSC_2571.jpg',
-      '/assets/portfolio/DSC_2588.jpg',
+      '/assets/portfolio/Busca la Luz.webp',
+      '/assets/portfolio/DSC_2571.webp',
+      '/assets/portfolio/DSC_2588.webp',
     ],
     synopsis: 'Serie fotográfica de retratos en claroscuro impresa artesanalmente sobre lienzos texturizados de algodón orgánico. Una búsqueda introspectiva de las miradas que resguardan la memoria oral y las emociones esenciales de la vida cotidiana boliviana.',
     curation: 'Iluminación volumétrica con lámparas analógicas cálidas y pigmentos de conservación museística.',
@@ -106,11 +106,11 @@ const projects = [
     location: 'Valle de las Ánimas, La Paz',
     color: '#ed622e',
     glowClass: 'shadow-[0_0_50px_rgba(237,98,46,0.6)] border-verse-orange',
-    poster: '/assets/portfolio/Ses.Dajornix-38.jpg',
+    poster: '/assets/portfolio/Ses.Dajornix-38.webp',
     gallery: [
-      '/assets/portfolio/Ses.Dajornix-38.jpg',
-      '/assets/portfolio/DSC_4383.jpg',
-      '/assets/portfolio/DSC_9678.jpg',
+      '/assets/portfolio/Ses.Dajornix-38.webp',
+      '/assets/portfolio/DSC_4383.webp',
+      '/assets/portfolio/DSC_9678.webp',
     ],
     synopsis: 'Sesión en vivo grabada entre formaciones geológicas milenarias. Artistas electrónicos locales dialogan con instrumentos autóctonos (zampoñas cromáticas, charangos y bombos legüeros) procesados a través de sintetizadores modulares.',
     curation: 'Captura multicámara simultánea en plano secuencia continuo, con iluminación a batería diseñada específicamente para no alterar el ecosistema natural.',
@@ -129,11 +129,11 @@ const projects = [
     location: 'Salar de Uyuni & Cordillera Real',
     color: '#8723A1',
     glowClass: 'shadow-[0_0_50px_rgba(135,35,161,0.6)] border-verse-purple',
-    poster: '/assets/portfolio/DSC_0009.jpg',
+    poster: '/assets/portfolio/DSC_0009.webp',
     gallery: [
-      '/assets/portfolio/DSC_0009.jpg',
-      '/assets/portfolio/DSC_0894 (1).jpg',
-      '/assets/noche-de-museos/Noche de Museos-71.jpg'
+      '/assets/portfolio/DSC_0009.webp',
+      '/assets/portfolio/DSC_0894 (1).webp',
+      '/assets/noche-de-museos/Noche de Museos-71.webp'
     ],
     synopsis: 'Una mirada lírica y contemplativa hacia las comunidades que habitan los territorios más altos del continente. Exploramos cómo la inmensidad del silencio moldea la filosofía, el arte textil y los cantos ancestrales de las alturas.',
     curation: 'Paisajismo cinematográfico con lentes anamórficos vintage que acentúan la respiración del horizonte y los colores minerales de la cordillera.',
