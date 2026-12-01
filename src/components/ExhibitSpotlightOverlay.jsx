@@ -135,22 +135,28 @@ export default function ExhibitSpotlightOverlay({
         <X size={20} />
       </button>
 
-      {/* Bloque 1: Fotografía desplegada en primer plano */}
+      {/* Bloque 1: Fotografía desplegada en primer plano (clic en la foto para cerrar y volver a la pared) */}
       <div
-        onClick={(e) => e.stopPropagation()}
+        onClick={(e) => {
+          e.stopPropagation();
+          onRequestClose();
+        }}
         onMouseMove={handleDesktopMouseMove}
         onMouseLeave={resetParallax}
-        className="w-full h-[44vh] md:portrait:h-[45vh] md:landscape:w-[45%] md:landscape:h-[75vh] lg:w-1/2 lg:h-[75vh] flex items-center justify-center md:pr-4 lg:pr-10"
+        title="Haz clic en la fotografía para cerrar"
+        className="w-full h-[44vh] md:portrait:h-[45vh] md:landscape:w-[45%] md:landscape:h-[75vh] lg:w-1/2 lg:h-[75vh] flex items-center justify-center md:pr-4 lg:pr-10 cursor-pointer"
       >
         <img
           src={exhibit.image}
           alt={exhibit.title}
           style={{
             transform: photoTransform,
-            opacity: photoSettled ? 1 : 0.15,
+            opacity: photoSettled ? 1 : 0.12,
             transition: isSwipingRef.current
               ? 'none'
-              : 'transform 520ms cubic-bezier(0.22, 1, 0.36, 1), opacity 380ms ease-out'
+              : isClosing
+                ? 'transform 420ms cubic-bezier(0.22, 1, 0.36, 1), opacity 360ms ease-in'
+                : 'transform 520ms cubic-bezier(0.22, 1, 0.36, 1), opacity 380ms ease-out'
           }}
           className="max-w-full max-h-[42vh] md:portrait:max-h-[42vh] md:landscape:max-h-[72vh] lg:max-h-[75vh] object-contain rounded-lg shadow-[0_32px_80px_rgba(0,0,0,0.85)] will-change-transform select-none"
         />

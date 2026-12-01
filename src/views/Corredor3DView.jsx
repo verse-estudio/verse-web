@@ -143,13 +143,28 @@ export default function Corredor3DView({ setView }) {
 
   const closeExhibit = useCallback(() => {
     if (!selectedExhibit || isClosing) return;
+
+    // Recalcular posición exacta en pantalla del hueco en la pared 3D para un retorno fluido
+    const idx = navRef.current.selectedIndex;
+    const mesh = idx >= 0 ? exhibitMeshesRef.current[idx] : null;
+    const cam = cameraRef.current;
+    const stage = stageRef.current;
+    if (mesh && cam && stage) {
+      const rect = stage.getBoundingClientRect();
+      const center = mesh.position.clone().project(cam);
+      setPeelOrigin({
+        x: (center.x * 0.5 + 0.5) * rect.width,
+        y: (-center.y * 0.5 + 0.5) * rect.height
+      });
+    }
+
     setIsClosing(true);
     closeTimerRef.current = setTimeout(() => {
       navRef.current.selectedIndex = -1;
       setSelectedExhibit(null);
       setIsClosing(false);
       closeTimerRef.current = null;
-    }, 520);
+    }, 560);
   }, [selectedExhibit, isClosing]);
 
   const jumpToExhibit = useCallback((idx) => {
