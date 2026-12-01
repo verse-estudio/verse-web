@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { CORRIDOR_EXHIBITS } from '../data/corridorExhibits';
 import ExhibitSpotlightOverlay from '../components/ExhibitSpotlightOverlay';
 
-const TUNNEL_SEGMENTS = 260;
+const TUNNEL_SEGMENTS = 185;
 const HALF_W = 4.9;
 const HALF_H = 3.1;
 const GRID_W = 8;
@@ -133,7 +133,7 @@ export default function Corredor3DView({ setView }) {
 
     navRef.current.selectedIndex = idx;
     // Retroceso sutil del entorno 3D al enfocar la obra
-    navRef.current.targetT = Math.max(0.005, item.t - 0.017);
+    navRef.current.targetT = Math.max(0.005, item.t - 0.024);
     navRef.current.targetYaw = item.surface === 'left' ? 0.18 : item.surface === 'right' ? -0.18 : 0;
     navRef.current.targetPitch = item.surface === 'ceiling' ? 0.22 : item.surface === 'floor' ? -0.22 : 0;
     setNearestIndex(idx);
@@ -156,7 +156,7 @@ export default function Corredor3DView({ setView }) {
     const item = CORRIDOR_EXHIBITS[idx];
     if (!item) return;
     closeExhibit();
-    navRef.current.targetT = Math.max(0.005, item.t - 0.016);
+    navRef.current.targetT = Math.max(0.005, item.t - 0.022);
     navRef.current.targetYaw = 0;
     navRef.current.targetPitch = 0;
     setNearestIndex(idx);
@@ -190,18 +190,17 @@ export default function Corredor3DView({ setView }) {
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
 
-    // 2. Trayectoria serpenteante suave extendida para las 42 obras
+    // 2. Trayectoria serpenteante más compacta para acercar las obras (~2 cuadros menos)
     const curve = new THREE.CatmullRomCurve3([
       new THREE.Vector3(0, 0, 0),
-      new THREE.Vector3(3.4, 0.4, -34),
-      new THREE.Vector3(-4.6, -0.35, -72),
-      new THREE.Vector3(4.2, 0.45, -112),
-      new THREE.Vector3(-4.4, -0.3, -152),
-      new THREE.Vector3(3.8, 0.4, -194),
-      new THREE.Vector3(-4.2, -0.25, -236),
-      new THREE.Vector3(3.5, 0.35, -278),
-      new THREE.Vector3(-2.6, 0, -318),
-      new THREE.Vector3(0.8, 0.1, -352)
+      new THREE.Vector3(3.2, 0.35, -26),
+      new THREE.Vector3(-4.2, -0.3, -54),
+      new THREE.Vector3(3.8, 0.4, -84),
+      new THREE.Vector3(-4.0, -0.25, -114),
+      new THREE.Vector3(3.4, 0.35, -144),
+      new THREE.Vector3(-3.6, -0.2, -174),
+      new THREE.Vector3(2.4, 0.25, -202),
+      new THREE.Vector3(-1.2, 0, -228)
     ]);
     curveRef.current = curve;
 
@@ -219,12 +218,12 @@ export default function Corredor3DView({ setView }) {
     // 4. Fotografías sin marco curvadas sobre muros, techo y piso con lazy loading y liberación GPU
     const textureLoader = new THREE.TextureLoader();
     const loadedTextures = new Map();
-    const planeGeo = new THREE.PlaneGeometry(4.3, 2.85, 16, 1);
+    const planeGeo = new THREE.PlaneGeometry(4.95, 3.25, 16, 1);
     const posAttr = planeGeo.attributes.position;
     for (let i = 0; i < posAttr.count; i++) {
       const px = posAttr.getX(i);
-      const norm = px / 2.15;
-      posAttr.setZ(i, -0.16 * (norm * norm));
+      const norm = px / 2.475;
+      posAttr.setZ(i, -0.18 * (norm * norm));
     }
     planeGeo.computeVertexNormals();
 
@@ -332,7 +331,7 @@ export default function Corredor3DView({ setView }) {
     const onWheel = (e) => {
       e.preventDefault();
       if (navRef.current.selectedIndex !== -1) return;
-      navRef.current.targetT = Math.max(0.005, Math.min(0.985, navRef.current.targetT + e.deltaY * 0.000095));
+      navRef.current.targetT = Math.max(0.005, Math.min(0.985, navRef.current.targetT + e.deltaY * 0.00013));
     };
 
     const onPointerDown = (e) => {
@@ -389,7 +388,7 @@ export default function Corredor3DView({ setView }) {
       if (Math.abs(dy) >= Math.abs(dx)) {
         // Swipe arriba (dy < 0) avanza hacia adelante; Swipe abajo (dy > 0) retrocede
         if (navRef.current.selectedIndex === -1) {
-          navRef.current.targetT = Math.max(0.005, Math.min(0.985, navRef.current.targetT - dy * 0.00028));
+          navRef.current.targetT = Math.max(0.005, Math.min(0.985, navRef.current.targetT - dy * 0.00038));
         }
       } else {
         navRef.current.targetYaw = Math.max(-0.75, Math.min(0.75, navRef.current.targetYaw - dx * 0.004));
@@ -466,10 +465,10 @@ export default function Corredor3DView({ setView }) {
       // Teclado W/S o flechas
       if (s.selectedIndex === -1) {
         if (s.keys.has('arrowup') || s.keys.has('w')) {
-          s.targetT = Math.min(0.985, s.targetT + 0.0011);
+          s.targetT = Math.min(0.985, s.targetT + 0.0015);
         }
         if (s.keys.has('arrowdown') || s.keys.has('s')) {
-          s.targetT = Math.max(0.005, s.targetT - 0.0011);
+          s.targetT = Math.max(0.005, s.targetT - 0.0015);
         }
       }
 
