@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState, useCallback } from 'react';
 import * as THREE from 'three';
-import { X, ArrowRight } from 'lucide-react';
 import { CORRIDOR_EXHIBITS } from '../data/corridorExhibits';
+import ExhibitSpotlightOverlay from '../components/ExhibitSpotlightOverlay';
 
 const TUNNEL_SEGMENTS = 140;
 const HALF_W = 4.6;
@@ -104,14 +104,20 @@ export default function Corredor3DView({ setView }) {
 
   const [nearestIndex, setNearestIndex] = useState(0);
   const [selectedExhibit, setSelectedExhibit] = useState(null);
-  const [modalVisible, setModalVisible] = useState(false);
+  const [isClosing, setIsClosing] = useState(false);
   const [peelOrigin, setPeelOrigin] = useState(null);
+  const closeTimerRef = useRef(null);
 
   const openExhibit = useCallback((idx) => {
     const item = CORRIDOR_EXHIBITS[idx];
     if (!item) return;
 
-    // Calcular posición proyectada en pantalla de la foto en la pared 3D para animar el despegue
+    if (closeTimerRef.current) {
+      clearTimeout(closeTimerRef.current);
+      closeTimerRef.current = null;
+    }
+
+    // Calcular posición proyectada en pantalla de la foto en la pared 3D para la transición espacial
     const mesh = exhibitMeshesRef.current[idx];
     const cam = cameraRef.current;
     const stage = stageRef.current;
@@ -126,25 +132,25 @@ export default function Corredor3DView({ setView }) {
     }
 
     navRef.current.selectedIndex = idx;
-    navRef.current.targetT = Math.max(0.01, item.t - 0.032);
-    navRef.current.targetYaw = item.surface === 'left' ? 0.22 : item.surface === 'right' ? -0.22 : 0;
-    navRef.current.targetPitch = item.surface === 'ceiling' ? 0.25 : 0;
+    // Retroceso sutil del entorno 3D al enfocar la obra
+    navRef.current.targetT = Math.max(0.01, item.t - 0.042);
+    navRef.current.targetYaw = item.surface === 'left' ? 0.18 : item.surface === 'right' ? -0.18 : 0;
+    navRef.current.targetPitch = item.surface === 'ceiling' ? 0.2 : 0;
     setNearestIndex(idx);
+    setIsClosing(false);
     setSelectedExhibit(item);
-    requestAnimationFrame(() => {
-      requestAnimationFrame(() => setModalVisible(true));
-    });
   }, []);
 
   const closeExhibit = useCallback(() => {
-    setModalVisible(false);
-    navRef.current.selectedIndex = -1;
-    setTimeout(() => {
-      if (navRef.current.selectedIndex === -1) {
-        setSelectedExhibit(null);
-      }
-    }, 280);
-  }, []);
+    if (!selectedExhibit || isClosing) return;
+    setIsClosing(true);
+    closeTimerRef.current = setTimeout(() => {
+      navRef.current.selectedIndex = -1;
+      setSelectedExhibit(null);
+      setIsClosing(false);
+      closeTimerRef.current = null;
+    }, 520);
+  }, [selectedExhibit, isClosing]);
 
   const jumpToExhibit = useCallback((idx) => {
     const item = CORRIDOR_EXHIBITS[idx];
@@ -207,10 +213,17 @@ export default function Corredor3DView({ setView }) {
     const wireMesh = new THREE.LineSegments(wireGeo, wireMat);
     scene.add(wireMesh);
 
-    // 4. Fotografías sin marco en las paredes/techo con lazy loading
+    // 4. Fotografías sin marco curvadas sobre las paredes/techo con lazy loading
     const textureLoader = new THREE.TextureLoader();
     const loadedTextures = [];
-    const planeGeo = new THREE.PlaneGeometry(3.4, 2.25);
+    const planeGeo = new THREE.PlaneGeometry(3.4, 2.25, 16, 1);
+    const posAttr = planeGeo.attributes.position;
+    for (let i = 0; i < posAttr.count; i++) {
+      const px = posAttr.getX(i);
+      const norm = px / 1.7;
+      posAttr.setZ(i, -0.14 * (norm * norm));
+    }
+    planeGeo.computeVertexNormals();
 
     const exhibitEntries = CORRIDOR_EXHIBITS.map((exhibit, idx) => {
       const { pos, right, up, tangent } = getStableFrame(curve, exhibit.t);
@@ -553,83 +566,15 @@ export default function Corredor3DView({ setView }) {
           </p>
         </div>
 
-        {/* Backdrop Blur (~45% intensidad) + Foto despegada + Pop-up de texto */}
-        {selectedExhibit && (
-          <div
-            onClick={closeExhibit}
-            className={`fixed inset-0 z-40 transition-opacity duration-300 ease-out bg-[#01081f]/25 backdrop-blur-[5px] ${
-              modalVisible ? 'opacity-100' : 'opacity-0'
-            }`}
-          >
-            {/* Escritorio / Tablet: Fotografía despegada aparte del pop-up de texto */}
-            <div
-              onClick={(e) => e.stopPropagation()}
-              style={
-                !modalVisible && peelOrigin
-                  ? {
-                      transform: `translate3d(${peelOrigin.x - window.innerWidth * 0.34}px, ${peelOrigin.y - window.innerHeight * 0.5}px, 0) scale(0.32)`,
-                      opacity: 0.2
-                    }
-                  : undefined
-              }
-              className={`hidden md:flex fixed left-8 lg:left-14 top-1/2 -translate-y-1/2 w-[calc(100vw-460px)] max-w-[680px] max-h-[78vh] items-center justify-center pointer-events-auto transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] will-change-transform ${
-                modalVisible ? 'translate-x-0 opacity-100 scale-100' : ''
-              }`}
-            >
-              <img
-                src={selectedExhibit.image}
-                alt={selectedExhibit.title}
-                className="w-full max-h-[76vh] object-contain drop-shadow-[0_30px_70px_rgba(0,0,0,0.85)] rounded-lg"
-              />
-            </div>
-
-            {/* Pop-up de texto (en móvil incluye imagen centrada; en escritorio/tablet solo texto) */}
-            <article
-              onClick={(e) => e.stopPropagation()}
-              className={`fixed left-4 right-4 top-1/2 md:left-auto md:right-10 md:top-[53%] md:w-[370px] max-h-[80vh] overflow-y-auto rounded-2xl border border-[#1a75ff]/35 bg-[#010c2b]/88 p-5 sm:p-6 shadow-[0_25px_70px_rgba(0,0,0,0.75)] transition-all duration-300 ease-out will-change-transform ${
-                modalVisible
-                  ? 'opacity-100 -translate-y-1/2 scale-100'
-                  : 'opacity-0 -translate-y-[46%] scale-95'
-              }`}
-            >
-              <button
-                type="button"
-                onClick={closeExhibit}
-                aria-label="Cerrar fotografía"
-                className="absolute top-3.5 right-3.5 p-2 rounded-full bg-white/5 hover:bg-white/15 text-gray-300 hover:text-white transition-colors"
-              >
-                <X size={16} />
-              </button>
-
-              <div className="md:hidden w-full overflow-hidden rounded-xl mb-4 bg-[#01081f]">
-                <img
-                  src={selectedExhibit.image}
-                  alt={selectedExhibit.title}
-                  className="w-full max-h-[40vh] object-contain mx-auto"
-                />
-              </div>
-
-              <span className="block text-[10px] font-bold uppercase tracking-[0.2em] text-verse-orange mb-1.5">
-                {selectedExhibit.tag}
-              </span>
-              <h3 className="text-xl sm:text-2xl font-serif font-bold text-white mb-2 pr-8">
-                {selectedExhibit.title}
-              </h3>
-              <p className="text-xs sm:text-sm text-blue-100/85 leading-relaxed mb-5">
-                {selectedExhibit.desc}
-              </p>
-
-              <button
-                type="button"
-                onClick={() => setView(selectedExhibit.ctaView)}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-verse-orange text-white font-semibold text-xs uppercase tracking-wider hover:brightness-110 transition-all"
-              >
-                <span>{selectedExhibit.ctaLabel}</span>
-                <ArrowRight size={14} />
-              </button>
-            </article>
-          </div>
-        )}
+        {/* Spotlight Overlay: Despliegue espacial + Blur-Fade tipográfico */}
+        <ExhibitSpotlightOverlay
+          exhibit={selectedExhibit}
+          indexLabel={indexLabel}
+          peelOrigin={peelOrigin}
+          isClosing={isClosing}
+          onRequestClose={closeExhibit}
+          onNavigate={setView}
+        />
       </div>
     </section>
   );

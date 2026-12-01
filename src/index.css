@@ -128,3 +128,37 @@
   background: rgba(236, 72, 153, 0.3);
 }
 
+
+/* ==========================================================================
+   CORREDOR 3D - SPOTLIGHT BLUR-FADE TYPOGRAPHY (GPU-ACCELERATED)
+   ========================================================================== */
+.blur-fade-item {
+  opacity: 0;
+  transform: translate3d(0, 14px, 0);
+  filter: blur(6px);
+  transition-property: opacity, transform, filter;
+  transition-duration: 420ms;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform, filter;
+}
+
+@media (min-width: 768px) {
+  .blur-fade-item {
+    filter: blur(10px);
+  }
+}
+
+.blur-fade-item.is-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+  filter: blur(0px);
+}
+
+.blur-fade-item.is-exiting {
+  opacity: 0;
+  transform: translate3d(0, 8px, 0);
+  filter: blur(6px);
+  transition-duration: 200ms;
+  transition-delay: 0ms !important;
+  transition-timing-function: ease-in;
+}
