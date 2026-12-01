@@ -80,6 +80,7 @@ function buildWindingWireframeGeometry(curve) {
 export default function Corredor3DView({ setView }) {
   const stageRef = useRef(null);
   const canvasRef = useRef(null);
+  const cameraRef = useRef(null);
   const exhibitMeshesRef = useRef([]);
   const curveRef = useRef(null);
 
@@ -104,17 +105,35 @@ export default function Corredor3DView({ setView }) {
   const [nearestIndex, setNearestIndex] = useState(0);
   const [selectedExhibit, setSelectedExhibit] = useState(null);
   const [modalVisible, setModalVisible] = useState(false);
+  const [peelOrigin, setPeelOrigin] = useState(null);
 
   const openExhibit = useCallback((idx) => {
     const item = CORRIDOR_EXHIBITS[idx];
     if (!item) return;
+
+    // Calcular posición proyectada en pantalla de la foto en la pared 3D para animar el despegue
+    const mesh = exhibitMeshesRef.current[idx];
+    const cam = cameraRef.current;
+    const stage = stageRef.current;
+    if (mesh && cam && stage) {
+      const rect = stage.getBoundingClientRect();
+      const center = mesh.position.clone().project(cam);
+      const x = (center.x * 0.5 + 0.5) * rect.width;
+      const y = (-center.y * 0.5 + 0.5) * rect.height;
+      setPeelOrigin({ x, y });
+    } else {
+      setPeelOrigin(null);
+    }
+
     navRef.current.selectedIndex = idx;
     navRef.current.targetT = Math.max(0.01, item.t - 0.032);
     navRef.current.targetYaw = item.surface === 'left' ? 0.22 : item.surface === 'right' ? -0.22 : 0;
     navRef.current.targetPitch = item.surface === 'ceiling' ? 0.25 : 0;
     setNearestIndex(idx);
     setSelectedExhibit(item);
-    requestAnimationFrame(() => setModalVisible(true));
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => setModalVisible(true));
+    });
   }, []);
 
   const closeExhibit = useCallback(() => {
@@ -158,6 +177,7 @@ export default function Corredor3DView({ setView }) {
     const width = container.clientWidth || window.innerWidth;
     const height = container.clientHeight || window.innerHeight;
     const camera = new THREE.PerspectiveCamera(64, width / height, 0.1, 120);
+    cameraRef.current = camera;
 
     const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
     renderer.setSize(width, height);
@@ -435,11 +455,9 @@ export default function Corredor3DView({ setView }) {
       // Despegue fluido de la obra seleccionada
       exhibitEntries.forEach((mesh, idx) => {
         if (idx === s.selectedIndex) {
-          peeledPos.copy(camPos).addScaledVector(tangent, 4.2);
-          peeledQuat.copy(camera.quaternion);
-          mesh.position.lerp(peeledPos, 0.12);
-          mesh.quaternion.slerp(peeledQuat, 0.12);
+          mesh.visible = false;
         } else {
+          mesh.visible = true;
           mesh.position.lerp(mesh.userData.basePos, 0.1);
           mesh.quaternion.slerp(mesh.userData.baseQuat, 0.1);
         }
@@ -535,17 +553,40 @@ export default function Corredor3DView({ setView }) {
           </p>
         </div>
 
-        {/* Backdrop Blur + Modal de fotografía completa */}
+        {/* Backdrop Blur (~45% intensidad) + Foto despegada + Pop-up de texto */}
         {selectedExhibit && (
           <div
             onClick={closeExhibit}
-            className={`fixed inset-0 z-40 transition-opacity duration-300 ease-out bg-[#01081f]/50 backdrop-blur-md ${
+            className={`fixed inset-0 z-40 transition-opacity duration-300 ease-out bg-[#01081f]/25 backdrop-blur-[5px] ${
               modalVisible ? 'opacity-100' : 'opacity-0'
             }`}
           >
+            {/* Escritorio / Tablet: Fotografía despegada aparte del pop-up de texto */}
+            <div
+              onClick={(e) => e.stopPropagation()}
+              style={
+                !modalVisible && peelOrigin
+                  ? {
+                      transform: `translate3d(${peelOrigin.x - window.innerWidth * 0.34}px, ${peelOrigin.y - window.innerHeight * 0.5}px, 0) scale(0.32)`,
+                      opacity: 0.2
+                    }
+                  : undefined
+              }
+              className={`hidden md:flex fixed left-8 lg:left-14 top-1/2 -translate-y-1/2 w-[calc(100vw-460px)] max-w-[680px] max-h-[78vh] items-center justify-center pointer-events-auto transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] will-change-transform ${
+                modalVisible ? 'translate-x-0 opacity-100 scale-100' : ''
+              }`}
+            >
+              <img
+                src={selectedExhibit.image}
+                alt={selectedExhibit.title}
+                className="w-full max-h-[76vh] object-contain drop-shadow-[0_30px_70px_rgba(0,0,0,0.85)] rounded-lg"
+              />
+            </div>
+
+            {/* Pop-up de texto (en móvil incluye imagen centrada; en escritorio/tablet solo texto) */}
             <article
               onClick={(e) => e.stopPropagation()}
-              className={`fixed left-4 right-4 top-1/2 md:left-auto md:right-12 md:w-[440px] max-h-[84vh] overflow-y-auto rounded-2xl border border-[#1a75ff]/35 bg-[#010c2b]/90 p-5 sm:p-6 shadow-[0_25px_70px_rgba(0,0,0,0.8)] transition-all duration-300 ease-out will-change-transform ${
+              className={`fixed left-4 right-4 top-1/2 md:left-auto md:right-10 md:top-[53%] md:w-[370px] max-h-[80vh] overflow-y-auto rounded-2xl border border-[#1a75ff]/35 bg-[#010c2b]/88 p-5 sm:p-6 shadow-[0_25px_70px_rgba(0,0,0,0.75)] transition-all duration-300 ease-out will-change-transform ${
                 modalVisible
                   ? 'opacity-100 -translate-y-1/2 scale-100'
                   : 'opacity-0 -translate-y-[46%] scale-95'
@@ -560,21 +601,21 @@ export default function Corredor3DView({ setView }) {
                 <X size={16} />
               </button>
 
-              <div className="w-full overflow-hidden rounded-xl mb-4 bg-[#01081f]">
+              <div className="md:hidden w-full overflow-hidden rounded-xl mb-4 bg-[#01081f]">
                 <img
                   src={selectedExhibit.image}
                   alt={selectedExhibit.title}
-                  className="w-full max-h-[42vh] object-contain mx-auto"
+                  className="w-full max-h-[40vh] object-contain mx-auto"
                 />
               </div>
 
               <span className="block text-[10px] font-bold uppercase tracking-[0.2em] text-verse-orange mb-1.5">
                 {selectedExhibit.tag}
               </span>
-              <h3 className="text-xl sm:text-2xl font-serif font-bold text-white mb-2">
+              <h3 className="text-xl sm:text-2xl font-serif font-bold text-white mb-2 pr-8">
                 {selectedExhibit.title}
               </h3>
-              <p className="text-xs sm:text-sm text-blue-100/80 leading-relaxed mb-5">
+              <p className="text-xs sm:text-sm text-blue-100/85 leading-relaxed mb-5">
                 {selectedExhibit.desc}
               </p>
 
