@@ -2,31 +2,12 @@
 import { Camera, Sparkles, ChevronRight, Eye, Film, Layers, ArrowLeft, ArrowRight, Play, Users, FolderOpen, Heart, Calendar } from 'lucide-react';
 import SectionHeading from '../components/SectionHeading';
 import Button from '../components/Button';
+import QuienesSomosEditorial from '../components/QuienesSomosEditorial';
 
 const EstudioView = () => {
   // States for interactive components
   const [activeAVIndex, setActiveAVIndex] = useState(1);
   const [portfolioTab, setPortfolioTab] = useState('audiovisual');
-
-  // Trajectory founders data
-  const founders = [
-    {
-      name: 'Andrés "Kori" Silva',
-      role: 'Co-fundador / Director de Arte & Narrativa',
-      focus: 'Introspección & Comunicación',
-      bio: 'Cineasta y artista visual de La Paz. Su carrera se ha centrado en el rescate de la memoria oral y los símbolos ancestrales bolivianos, traduciéndolos a formatos visuales contemporáneos. Integra la mística y la dirección de arte simbólica en cada proyecto.',
-      avatar: '/assets/noche-de-museos/Noche de Museos-70.webp', // Utilizing real high-res event portrait
-      fallbackInitials: 'AK'
-    },
-    {
-      name: 'Santiago "Verse" Cárdenas',
-      role: 'Co-fundador / Director de Estrategia & Producción',
-      focus: 'Conexión & Estrategia',
-      bio: 'Productor audiovisual y estratega de Inbound Marketing. Especialista en digitalización y automatización de contenidos creativos. Su misión es crear puentes y asegurar que las obras cinematográficas alcancen el impacto y la exposición real que merecen.',
-      avatar: '/assets/noche-de-museos/Noche de Museos-71.webp',
-      fallbackInitials: 'SC'
-    }
-  ];
 
   // Audiovisual Projects - Billboard data
   const avProjects = [
@@ -87,86 +68,9 @@ const EstudioView = () => {
       <div className="max-w-6xl mx-auto relative z-10 space-y-32">
 
         {/* ========================================================
-            PANEL 1: ¿QUIÉNES SOMOS? (Trayectoria e Integrantes)
+            PANEL 1: ¿QUIÉNES SOMOS? (Lookbook Editorial Interactivo)
            ======================================================== */}
-        <section className="space-y-16">
-          <div className="text-center">
-            <SectionHeading 
-              title="¿Quiénes Somos?" 
-              subtitle="Una hermandad de creadores dedicada a fusionar arte, tecnología y misticismo para narrar historias trascendentes."
-            />
-          </div>
-
-          {/* Trajectory narrative */}
-          <div className="glass-panel p-8 md:p-12 rounded-[40px] border border-white/10 relative overflow-hidden shadow-2xl">
-            <div className="absolute top-0 right-0 w-48 h-48 bg-verse-orange rounded-full mix-blend-screen filter blur-[80px] opacity-10 pointer-events-none" />
-            <div className="grid md:grid-cols-12 gap-8 items-center">
-              <div className="md:col-span-4 flex flex-col items-center md:items-start space-y-4">
-                <div className="w-16 h-16 rounded-full bg-verse-orange/15 border border-verse-orange/30 flex items-center justify-center text-verse-orange">
-                  <Layers size={32} />
-                </div>
-                <h3 className="text-3xl font-bold font-sans text-white text-center md:text-left">
-                  <span className="font-decorative text-4xl text-verse-cyan font-normal mr-1">N</span>
-                  <span>uestra Trayectoria</span>
-                </h3>
-                <span className="text-xs uppercase tracking-widest text-verse-yellow font-black">Establecidos en La Paz, Bolivia</span>
-              </div>
-              <div className="md:col-span-8 space-y-6 text-gray-300 font-light leading-relaxed">
-                <p>
-                  VERSE nació no solo como una productora, sino como una respuesta filosófica al olvido cultural y la desconexión social. Convencidos de que las mejores historias son aquellas que motivan la introspección personal, nuestros fundadores fusionaron su experiencia en el cine documental andino y las estrategias digitales para estructurar un espacio que trascienda formatos.
-                </p>
-                <p>
-                  Desde nuestras primeras instalaciones en la aclamada <strong className="text-white font-semibold">Noche de Museos</strong> hasta las producciones de video-marketing inmersivas, VERSE ha operado bajo la premisa de unir comunidades a través de emociones reales, estética bioluminiscente y composiciones sonoras ancestrales.
-                </p>
-              </div>
-            </div>
-          </div>
-
-          {/* Founders presenting profiles */}
-          <div className="grid md:grid-cols-2 gap-8">
-            {founders.map((founder, idx) => (
-              <div 
-                key={idx} 
-                className="glass-panel p-8 rounded-[40px] border border-white/5 hover:border-verse-cyan/30 shadow-xl transition-all duration-500 hover:-translate-y-2 group flex flex-col justify-between"
-              >
-                <div className="space-y-6">
-                  {/* Founder avatar mockup with glow */}
-                  <div className="flex items-center gap-6">
-                    <div className="w-20 h-20 rounded-full overflow-hidden border-2 border-verse-cyan/30 shadow-[0_0_20px_rgba(30,207,248,0.2)] bg-verse-navy relative shrink-0">
-                      <img 
-                        src={founder.avatar} 
-                        alt={founder.name} 
-                        className="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-500"
-                        onError={(e) => {
-                          e.target.style.display = 'none';
-                          e.target.nextSibling.style.display = 'flex';
-                        }}
-                      />
-                      <div className="hidden absolute inset-0 bg-verse-purple flex items-center justify-center text-white font-serif text-xl font-bold">
-                        {founder.fallbackInitials}
-                      </div>
-                    </div>
-                    <div>
-                      <h4 className="text-2xl font-bold font-serif text-white tracking-wide">{founder.name}</h4>
-                      <p className="text-xs text-verse-cyan font-semibold mt-1">{founder.role}</p>
-                    </div>
-                  </div>
-                  
-                  {/* Bio details */}
-                  <p className="text-gray-400 text-sm leading-relaxed font-light mt-4">
-                    {founder.bio}
-                  </p>
-                </div>
-
-                {/* Specific brand value associated */}
-                <div className="border-t border-white/5 pt-4 mt-6 flex justify-between items-center text-xs">
-                  <span className="text-gray-500 font-bold uppercase tracking-wider">Foco de Trascendencia:</span>
-                  <span className="px-3 py-1 rounded-full bg-verse-purple/10 border border-verse-purple/35 text-verse-yellow font-black uppercase font-mono tracking-widest">{founder.focus}</span>
-                </div>
-              </div>
-            ))}
-          </div>
-        </section>
+        <QuienesSomosEditorial />
 
         {/* ========================================================
             PANEL 2: PORTAFOLIO DE CREACIONES (4 subapartados)
