@@ -246,15 +246,18 @@ export default function Corredor3DView({ setView }) {
     }
     planeGeo.computeVertexNormals();
 
-    // Geometría más amplia para obras en techo y piso para facilitar su lectura visual
-    const planeGeoFloorCeil = new THREE.PlaneGeometry(5.6, 3.65, 16, 1);
+    // Geometría más amplia para obras en techo y piso (pegadas al plano, sin invadir el pasillo)
+    const planeGeoFloorCeil = new THREE.PlaneGeometry(5.1, 3.35, 16, 1);
     const fcAttr = planeGeoFloorCeil.attributes.position;
     for (let i = 0; i < fcAttr.count; i++) {
       const px = fcAttr.getX(i);
-      const norm = px / 2.8;
-      fcAttr.setZ(i, -0.18 * (norm * norm));
+      const norm = px / 2.55;
+      fcAttr.setZ(i, -0.14 * (norm * norm));
     }
     planeGeoFloorCeil.computeVertexNormals();
+
+    // Desplazamiento lateral variado (izquierda, centro, derecha) para piso y techo
+    const lateralOffsets = [-1.55, 1.55, 0, -1.35, 1.45, 0, 1.55, -1.45, 0, -1.55, 1.35];
 
     const exhibitEntries = CORRIDOR_EXHIBITS.map((exhibit, idx) => {
       const { pos, right, up, tangent } = getStableFrame(curve, exhibit.t);
@@ -262,6 +265,7 @@ export default function Corredor3DView({ setView }) {
       const lookTarget = pos.clone();
 
       const isFloorOrCeil = exhibit.surface === 'ceiling' || exhibit.surface === 'floor';
+      const lateralShift = lateralOffsets[idx % lateralOffsets.length];
 
       if (exhibit.surface === 'left') {
         basePos.addScaledVector(right, -(HALF_W - 0.16));
@@ -270,13 +274,11 @@ export default function Corredor3DView({ setView }) {
         basePos.addScaledVector(right, HALF_W - 0.16);
         lookTarget.copy(basePos).sub(right);
       } else if (exhibit.surface === 'ceiling') {
-        basePos.addScaledVector(up, HALF_H - 0.32);
-        // Inclinar suavemente hacia el espectador que avanza para mejorar visibilidad
-        lookTarget.copy(basePos).sub(up).addScaledVector(tangent, -1.65);
+        basePos.addScaledVector(up, HALF_H - 0.16).addScaledVector(right, lateralShift);
+        lookTarget.copy(basePos).sub(up);
       } else {
-        basePos.addScaledVector(up, -(HALF_H - 0.32));
-        // Inclinar suavemente hacia el espectador que avanza para mejorar visibilidad
-        lookTarget.copy(basePos).add(up).addScaledVector(tangent, -1.65);
+        basePos.addScaledVector(up, -(HALF_H - 0.16)).addScaledVector(right, lateralShift);
+        lookTarget.copy(basePos).add(up);
       }
 
       const mat = new THREE.MeshBasicMaterial({
@@ -289,9 +291,9 @@ export default function Corredor3DView({ setView }) {
       const mesh = new THREE.Mesh(isFloorOrCeil ? planeGeoFloorCeil : planeGeo, mat);
       mesh.position.copy(basePos);
       if (exhibit.surface === 'ceiling') {
-        mesh.up.copy(tangent);
-      } else if (exhibit.surface === 'floor') {
         mesh.up.copy(tangent).negate();
+      } else if (exhibit.surface === 'floor') {
+        mesh.up.copy(tangent);
       } else {
         mesh.up.copy(up);
       }
