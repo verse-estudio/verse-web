@@ -1,27 +1,102 @@
 import React, { useEffect, useRef } from 'react';
 import { ChevronDown } from 'lucide-react';
 
+const TOTAL_FRAMES = 72;
 const TITLE_WORDS = [
   { text: '¿Cómo', accent: false },
   { text: 'trabajamos?', accent: true }
 ];
 
+function getFrameUrl(index) {
+  return `/assets/video/machaca-frames/frame-${String(index + 1).padStart(3, '0')}.webp`;
+}
+
 export default function ComoTrabajamosHero() {
   const wrapperRef = useRef(null);
-  const videoRef = useRef(null);
+  const canvasRef = useRef(null);
   const wordRefs = useRef([]);
   const fadeRef = useRef(null);
 
-  // Reproducción frame a frame ligada al scroll con interpolación suave
+  // Secuencia WebP de 72 fotogramas controlada por el scroll sobre <canvas> a 60fps
   useEffect(() => {
     const wrapper = wrapperRef.current;
-    const video = videoRef.current;
-    if (!wrapper || !video) return;
+    const canvas = canvasRef.current;
+    if (!wrapper || !canvas) return;
 
+    const ctx = canvas.getContext('2d');
+    const images = new Array(TOTAL_FRAMES).fill(null);
+    let lastDrawnIndex = -1;
     let targetProgress = 0;
     let currentProgress = 0;
     let rafId = null;
     let isVisible = true;
+    let canvasW = 0;
+    let canvasH = 0;
+
+    const resize = () => {
+      const w = window.innerWidth || 1280;
+      const h = window.innerHeight || 720;
+      const dpr = Math.min(window.devicePixelRatio || 1, w < 768 ? 1.5 : 2);
+      canvasW = w;
+      canvasH = h;
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      lastDrawnIndex = -1; // Forzar redibujo en el siguiente frame
+    };
+
+    const drawCover = (img) => {
+      if (!img || !img.complete || img.naturalWidth === 0 || canvasW === 0) return;
+      const iw = img.naturalWidth;
+      const ih = img.naturalHeight;
+      const scale = Math.max(canvasW / iw, canvasH / ih);
+      const dw = iw * scale;
+      const dh = ih * scale;
+      const dx = (canvasW - dw) * 0.5;
+      const dy = (canvasH - dh) * 0.5;
+      ctx.clearRect(0, 0, canvasW, canvasH);
+      ctx.drawImage(img, dx, dy, dw, dh);
+    };
+
+    // Buscar el fotograma más cercano ya cargado si el exacto aún está descargando
+    const findClosestLoaded = (idx) => {
+      if (images[idx] && images[idx].complete && images[idx].naturalWidth > 0) return idx;
+      for (let offset = 1; offset < TOTAL_FRAMES; offset++) {
+        const right = idx + offset;
+        if (right < TOTAL_FRAMES && images[right]?.complete && images[right].naturalWidth > 0) return right;
+        const left = idx - offset;
+        if (left >= 0 && images[left]?.complete && images[left].naturalWidth > 0) return left;
+      }
+      return -1;
+    };
+
+    // Carga progresiva: primero fotograma 0, luego muestras espaciadas y el resto
+    const loadOrder = [0];
+    for (let step = 8; step >= 1; step = Math.floor(step / 2)) {
+      for (let i = 0; i < TOTAL_FRAMES; i += step) {
+        if (!loadOrder.includes(i)) loadOrder.push(i);
+      }
+      if (step === 1) break;
+    }
+
+    let cancelled = false;
+    loadOrder.forEach((idx, orderPos) => {
+      const delay = orderPos === 0 ? 0 : Math.floor(orderPos / 6) * 18;
+      setTimeout(() => {
+        if (cancelled) return;
+        const img = new Image();
+        img.decoding = 'async';
+        img.src = getFrameUrl(idx);
+        img.onload = () => {
+          if (cancelled) return;
+          if (idx === 0 && lastDrawnIndex === -1) {
+            drawCover(img);
+            lastDrawnIndex = 0;
+          }
+        };
+        images[idx] = img;
+      }, delay);
+    });
 
     const updateTargetFromScroll = () => {
       const rect = wrapper.getBoundingClientRect();
@@ -37,12 +112,14 @@ export default function ComoTrabajamosHero() {
       }
       rafId = requestAnimationFrame(tick);
 
-      currentProgress += (targetProgress - currentProgress) * 0.1;
+      currentProgress += (targetProgress - currentProgress) * 0.14;
+      const desiredIdx = Math.min(TOTAL_FRAMES - 1, Math.max(0, Math.round(currentProgress * (TOTAL_FRAMES - 1))));
 
-      if (video.readyState >= 1 && Number.isFinite(video.duration) && video.duration > 0) {
-        const targetTime = currentProgress * Math.max(0.05, video.duration - 0.05);
-        if (Math.abs(video.currentTime - targetTime) > 0.016) {
-          video.currentTime = targetTime;
+      if (desiredIdx !== lastDrawnIndex) {
+        const readyIdx = findClosestLoaded(desiredIdx);
+        if (readyIdx !== -1 && readyIdx !== lastDrawnIndex) {
+          drawCover(images[readyIdx]);
+          lastDrawnIndex = readyIdx;
         }
       }
 
@@ -64,15 +141,19 @@ export default function ComoTrabajamosHero() {
     );
     visObserver.observe(wrapper);
 
+    resize();
     updateTargetFromScroll();
     window.addEventListener('scroll', updateTargetFromScroll, { passive: true });
+    window.addEventListener('resize', resize);
     window.addEventListener('resize', updateTargetFromScroll);
     rafId = requestAnimationFrame(tick);
 
     return () => {
+      cancelled = true;
       if (rafId) cancelAnimationFrame(rafId);
       visObserver.disconnect();
       window.removeEventListener('scroll', updateTargetFromScroll);
+      window.removeEventListener('resize', resize);
       window.removeEventListener('resize', updateTargetFromScroll);
     };
   }, []);
@@ -118,14 +199,11 @@ export default function ComoTrabajamosHero() {
       className="relative w-full h-[260vh] bg-black select-none"
     >
       <div className="sticky top-0 w-full h-screen min-h-[600px] overflow-hidden flex items-center justify-center">
-        {/* Video principal controlado por el scroll */}
-        <video
-          ref={videoRef}
-          src="/assets/video/machaca.mp4"
-          muted
-          playsInline
-          preload="auto"
-          className="absolute inset-0 w-full h-full object-cover"
+        {/* Canvas con secuencia de 72 fotogramas WebP para scrubbing a 60fps */}
+        <canvas
+          ref={canvasRef}
+          className="absolute inset-0 w-full h-full block"
+          aria-hidden="true"
         />
 
         {/* Viñeta cinematográfica para legibilidad */}
