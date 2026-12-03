@@ -128,8 +128,8 @@ export default function Corredor3DView({ setView, embedded = false }) {
     if (mesh && cam && stage) {
       const rect = stage.getBoundingClientRect();
       const center = mesh.position.clone().project(cam);
-      const x = (center.x * 0.5 + 0.5) * rect.width;
-      const y = (-center.y * 0.5 + 0.5) * rect.height;
+      const x = rect.left + (center.x * 0.5 + 0.5) * rect.width;
+      const y = rect.top + (-center.y * 0.5 + 0.5) * rect.height;
       setPeelOrigin({ x, y });
     } else {
       setPeelOrigin(null);
@@ -158,8 +158,8 @@ export default function Corredor3DView({ setView, embedded = false }) {
       const rect = stage.getBoundingClientRect();
       const center = mesh.position.clone().project(cam);
       setPeelOrigin({
-        x: (center.x * 0.5 + 0.5) * rect.width,
-        y: (-center.y * 0.5 + 0.5) * rect.height
+        x: rect.left + (center.x * 0.5 + 0.5) * rect.width,
+        y: rect.top + (-center.y * 0.5 + 0.5) * rect.height
       });
     }
 
@@ -568,14 +568,10 @@ export default function Corredor3DView({ setView, embedded = false }) {
 
       ensureLazyTextures(s.currentT);
 
-      // Efecto parallax de salida hacia "Creemos algo juntos" al final del corredor (t >= 0.84)
+      // Desvanecimiento suave al final del corredor para enlazar con el zoom-in 3D de la Sección 3
       if (embedded && exitBridgeRef.current) {
-        const exitP = Math.max(0, Math.min(1, (s.currentT - 0.84) / 0.145));
-        const easedExit = 1 - Math.pow(1 - exitP, 2.2);
-        exitBridgeRef.current.style.opacity = String(easedExit.toFixed(3));
-        const ty = (1 - easedExit) * 72;
-        const sc = 0.82 + easedExit * 0.2;
-        exitBridgeRef.current.style.transform = `translate3d(0px, ${ty.toFixed(1)}px, 0px) scale(${sc.toFixed(3)})`;
+        const exitP = Math.max(0, Math.min(1, (s.currentT - 0.86) / 0.125));
+        exitBridgeRef.current.style.opacity = String(exitP.toFixed(3));
       }
 
       // Despegue fluido de la obra seleccionada
@@ -716,22 +712,13 @@ export default function Corredor3DView({ setView, embedded = false }) {
           </p>
         </div>
 
-        {/* Transición Parallax de salida hacia la Sección 3 ("Creemos algo juntos") */}
+        {/* Transición atmosférica sutil al final del túnel hacia la Sección 3 */}
         {embedded && (
-          <div className="pointer-events-none absolute inset-0 z-20 flex items-end justify-center pb-20 sm:pb-24 bg-gradient-to-t from-verse-bg/90 via-transparent to-transparent">
-            <div
-              ref={exitBridgeRef}
-              style={{ opacity: 0, transform: 'translate3d(0px, 72px, 0px) scale(0.82)' }}
-              className="text-center px-6 will-change-transform"
-            >
-              <span className="block text-[10px] sm:text-xs font-mono uppercase tracking-[0.3em] text-verse-orange mb-2">
-                Siguiente Capítulo
-              </span>
-              <p className="text-3xl sm:text-5xl md:text-6xl font-black tracking-tight text-white drop-shadow-[0_12px_40px_rgba(0,0,0,0.85)]">
-                Creemos <span className="font-tan font-normal text-verse-cyan">algo</span> juntos
-              </p>
-            </div>
-          </div>
+          <div
+            ref={exitBridgeRef}
+            style={{ opacity: 0 }}
+            className="pointer-events-none absolute inset-0 z-10 bg-gradient-to-t from-verse-bg via-verse-bg/55 to-transparent"
+          />
         )}
 
         {/* Spotlight Overlay: Despliegue espacial + Blur-Fade tipográfico */}

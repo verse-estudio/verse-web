@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { X, ArrowRight } from 'lucide-react';
 
 export default function ExhibitSpotlightOverlay({
@@ -16,6 +17,16 @@ export default function ExhibitSpotlightOverlay({
 
   const touchStartYRef = useRef(0);
   const isSwipingRef = useRef(false);
+
+  // Bloquear scroll de la página mientras la fotografía está ampliada
+  useEffect(() => {
+    if (!exhibit) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [exhibit]);
 
   // Sincronización de entrada: 0ms foto + backdrop, ~150ms inicio de blur-fade tipográfico
   useEffect(() => {
@@ -110,7 +121,7 @@ export default function ExhibitSpotlightOverlay({
   const descProps = textClass(140);
   const metaProps = textClass(210);
 
-  return (
+  return createPortal(
     <div
       onClick={onRequestClose}
       onTouchStart={handleTouchStart}
@@ -148,7 +159,9 @@ export default function ExhibitSpotlightOverlay({
       >
         <img
           src={exhibit.image}
-          alt={exhibit.title}
+          alt={`${exhibit.title} — ${exhibit.tag} | VERSE Estudio`}
+          loading="lazy"
+          decoding="async"
           style={{
             transform: photoTransform,
             opacity: photoSettled ? 1 : 0.12,
@@ -208,6 +221,7 @@ export default function ExhibitSpotlightOverlay({
           </span>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

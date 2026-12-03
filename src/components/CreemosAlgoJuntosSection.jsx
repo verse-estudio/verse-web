@@ -73,6 +73,7 @@ const HEADLINE_WORDS = [
 
 export default function CreemosAlgoJuntosSection({ onOpenContact }) {
   const sectionRef = useRef(null);
+  const innerRef = useRef(null);
   const canvasRef = useRef(null);
   const headlineRef = useRef(null);
   const wordRefs = useRef([]);
@@ -82,6 +83,42 @@ export default function CreemosAlgoJuntosSection({ onOpenContact }) {
   const [activeService, setActiveService] = useState(null);
 
   const pointerRef = useRef({ x: -9999, y: -9999, active: false });
+
+  // Efecto 3D parallax + zoom-in continuo al salir del corredor hacia esta sección
+  useEffect(() => {
+    const section = sectionRef.current;
+    const inner = innerRef.current;
+    if (!section || !inner) return;
+
+    let rafId = null;
+    const updateParallax = () => {
+      rafId = null;
+      const rect = section.getBoundingClientRect();
+      const vh = window.innerHeight || 800;
+      // p = 0 cuando la sección apenas entra abajo, p = 1 cuando se asienta en pantalla
+      const raw = (vh - rect.top) / (vh * 0.72);
+      const p = Math.max(0, Math.min(1, raw));
+      const eased = 1 - Math.pow(1 - p, 2.4);
+      const scale = 0.86 + eased * 0.14;
+      const ty = (1 - eased) * 56;
+      const rx = (1 - eased) * 7;
+      inner.style.transform = `perspective(1200px) translate3d(0px, ${ty.toFixed(1)}px, 0px) rotateX(${rx.toFixed(2)}deg) scale(${scale.toFixed(3)})`;
+      inner.style.opacity = String((0.25 + eased * 0.75).toFixed(3));
+    };
+
+    const onScroll = () => {
+      if (!rafId) rafId = requestAnimationFrame(updateParallax);
+    };
+
+    updateParallax();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    return () => {
+      if (rafId) cancelAnimationFrame(rafId);
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+    };
+  }, []);
 
   // Revelado secuencial: primero el título flotante, luego las 3 piezas editoriales
   useEffect(() => {
@@ -261,7 +298,7 @@ export default function CreemosAlgoJuntosSection({ onOpenContact }) {
       ref={sectionRef}
       className="py-16 sm:py-20 px-4 sm:px-6 relative z-10 border-t border-white/5 bg-verse-navy/35 overflow-hidden"
     >
-      <div className="max-w-6xl mx-auto">
+      <div ref={innerRef} className="max-w-6xl mx-auto will-change-transform origin-top">
         {/* 1. ENCABEZADO FLOTANTE MAGNÉTICO CON PARTÍCULAS (APARECE PRIMERO) */}
         <div
           ref={headlineRef}
@@ -322,8 +359,9 @@ export default function CreemosAlgoJuntosSection({ onOpenContact }) {
                 <div className={`relative w-full overflow-hidden ${service.imageHeight}`}>
                   <img
                     src={service.image}
-                    alt={service.title}
+                    alt={`${service.title} — ${service.subtitle} | VERSE Estudio`}
                     loading="lazy"
+                    decoding="async"
                     className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-[#010b2c] via-[#010b2c]/35 to-transparent" />
@@ -420,7 +458,9 @@ export default function CreemosAlgoJuntosSection({ onOpenContact }) {
             <div className="md:col-span-5 h-56 md:h-auto relative">
               <img
                 src={activeService.image}
-                alt={activeService.title}
+                alt={`${activeService.title} — ${activeService.subtitle} | VERSE Estudio`}
+                loading="lazy"
+                decoding="async"
                 className="w-full h-full object-cover"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-[#02113e] via-transparent to-transparent md:bg-gradient-to-r md:from-transparent md:to-[#02113e]/70" />
