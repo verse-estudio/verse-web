@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ArrowUpRight, X, Sparkles, Film, Camera, Layers, Instagram, Youtube, Music } from 'lucide-react';
+import { createPortal } from 'react-dom';
+import { ArrowUpRight, X, Sparkles, Film, Camera, Layers, Mail, Phone, MessageSquare } from 'lucide-react';
 import Button from './Button';
 
 const SERVICES = [
@@ -284,7 +285,7 @@ export default function CreemosAlgoJuntosSection({ onOpenContact }) {
     });
   };
 
-  // Cerrar modal de servicio con ESC
+  // Cerrar modal de servicio con ESC y bloquear scroll mientras esté abierto
   useEffect(() => {
     const onKey = (e) => {
       if (e.key === 'Escape') setActiveService(null);
@@ -292,6 +293,15 @@ export default function CreemosAlgoJuntosSection({ onOpenContact }) {
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, []);
+
+  useEffect(() => {
+    if (!activeService) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [activeService]);
 
   return (
     <section
@@ -398,108 +408,96 @@ export default function CreemosAlgoJuntosSection({ onOpenContact }) {
             );
           })}
         </div>
-
-        {/* Canales activos discretos */}
-        <div className="mt-16 pt-8 border-t border-white/10 flex flex-wrap justify-between items-center gap-4">
-          <span className="text-[11px] uppercase font-mono text-gray-400 tracking-[0.2em]">
-            Canales Activos · VERSE Estudio
-          </span>
-          <div className="flex flex-wrap gap-3">
-            <a
-              href="https://instagram.com"
-              target="_blank"
-              rel="noreferrer"
-              className="flex items-center gap-2 px-4 py-2 rounded-full bg-white/5 border border-white/10 text-xs text-gray-300 hover:text-white hover:border-verse-orange hover:bg-verse-orange/10 transition-all"
-            >
-              <Instagram size={14} className="text-verse-orange" />
-              <span>Instagram</span>
-            </a>
-            <a
-              href="https://tiktok.com"
-              target="_blank"
-              rel="noreferrer"
-              className="flex items-center gap-2 px-4 py-2 rounded-full bg-white/5 border border-white/10 text-xs text-gray-300 hover:text-white hover:border-verse-cyan hover:bg-verse-cyan/10 transition-all"
-            >
-              <Music size={14} className="text-verse-cyan" />
-              <span>TikTok</span>
-            </a>
-            <a
-              href="https://youtube.com"
-              target="_blank"
-              rel="noreferrer"
-              className="flex items-center gap-2 px-4 py-2 rounded-full bg-white/5 border border-white/10 text-xs text-gray-300 hover:text-white hover:border-verse-purple hover:bg-verse-purple/10 transition-all"
-            >
-              <Youtube size={14} className="text-verse-purple" />
-              <span>YouTube</span>
-            </a>
-          </div>
-        </div>
       </div>
 
-      {/* VENTANA EMERGENTE EDITORIAL AL SELECCIONAR UN SERVICIO */}
-      {activeService && (
-        <div
-          onClick={() => setActiveService(null)}
-          className="fixed inset-0 z-50 bg-[#01081f]/65 backdrop-blur-md flex items-center justify-center p-4 sm:p-6 animate-fade-in"
-        >
+      {/* VENTANA EMERGENTE DE COTIZACIÓN Y CONTACTO (Portal en document.body) */}
+      {activeService &&
+        createPortal(
           <div
-            onClick={(e) => e.stopPropagation()}
-            className="relative w-full max-w-3xl rounded-3xl overflow-hidden border border-verse-cyan/30 bg-[#02113e]/95 shadow-[0_30px_90px_rgba(0,0,0,0.85)] grid md:grid-cols-12"
+            onClick={() => setActiveService(null)}
+            className="fixed inset-0 z-50 bg-[#01081f]/70 backdrop-blur-md flex items-center justify-center p-4 sm:p-6 animate-fade-in"
           >
-            <button
-              type="button"
-              onClick={() => setActiveService(null)}
-              aria-label="Cerrar detalle de servicio"
-              className="absolute top-4 right-4 z-10 p-2 rounded-full bg-black/40 hover:bg-white/15 text-white transition-colors"
+            <div
+              onClick={(e) => e.stopPropagation()}
+              className="relative w-full max-w-3xl max-h-[90vh] overflow-y-auto rounded-3xl border border-verse-cyan/35 bg-[#02113e]/95 shadow-[0_30px_90px_rgba(0,0,0,0.85)] grid md:grid-cols-12"
             >
-              <X size={18} />
-            </button>
-
-            <div className="md:col-span-5 h-56 md:h-auto relative">
-              <img
-                src={activeService.image}
-                alt={`${activeService.title} — ${activeService.subtitle} | VERSE Estudio`}
-                loading="lazy"
-                decoding="async"
-                className="w-full h-full object-cover"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#02113e] via-transparent to-transparent md:bg-gradient-to-r md:from-transparent md:to-[#02113e]/70" />
-            </div>
-
-            <div className="md:col-span-7 p-6 sm:p-8 flex flex-col justify-center">
-              <span className={`text-[11px] font-mono uppercase tracking-[0.22em] font-bold mb-2 ${activeService.accent}`}>
-                {activeService.number} · {activeService.subtitle}
-              </span>
-              <h3 className="text-2xl sm:text-3xl font-serif font-bold text-white mb-3">
-                {activeService.title}
-              </h3>
-              <p className="text-sm text-gray-300 font-light leading-relaxed mb-5">
-                {activeService.fullDesc}
-              </p>
-
-              <ul className="space-y-2 mb-6">
-                {activeService.deliverables.map((item) => (
-                  <li key={item} className="text-xs text-blue-100/85 flex items-center gap-2">
-                    <span className="w-1.5 h-1.5 rounded-full bg-verse-orange shrink-0" />
-                    <span>{item}</span>
-                  </li>
-                ))}
-              </ul>
-
-              <Button
-                primary
-                onClick={() => {
-                  setActiveService(null);
-                  if (onOpenContact) onOpenContact();
-                }}
-                className="px-6 py-3 text-xs uppercase tracking-wider self-start"
+              <button
+                type="button"
+                onClick={() => setActiveService(null)}
+                aria-label="Cerrar ventana de cotización"
+                className="absolute top-4 right-4 z-10 p-2 rounded-full bg-black/45 hover:bg-white/15 text-white transition-colors"
               >
-                Cotizar este servicio
-              </Button>
+                <X size={18} />
+              </button>
+
+              <div className="md:col-span-5 h-52 md:h-auto relative">
+                <img
+                  src={activeService.image}
+                  alt={`${activeService.title} — ${activeService.subtitle} | VERSE Estudio`}
+                  loading="lazy"
+                  decoding="async"
+                  className="w-full h-full object-cover"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#02113e] via-transparent to-transparent md:bg-gradient-to-r md:from-transparent md:to-[#02113e]/75" />
+              </div>
+
+              <div className="md:col-span-7 p-6 sm:p-8 flex flex-col justify-center">
+                <span className={`text-[11px] font-mono uppercase tracking-[0.22em] font-bold mb-1.5 ${activeService.accent}`}>
+                  Cotización · {activeService.number} · {activeService.subtitle}
+                </span>
+                <h3 className="text-2xl sm:text-3xl font-serif font-bold text-white mb-3">
+                  {activeService.title}
+                </h3>
+                <p className="text-sm text-gray-300 font-light leading-relaxed mb-4">
+                  {activeService.fullDesc}
+                </p>
+
+                <ul className="space-y-2 mb-6">
+                  {activeService.deliverables.map((item) => (
+                    <li key={item} className="text-xs text-blue-100/85 flex items-center gap-2">
+                      <span className="w-1.5 h-1.5 rounded-full bg-verse-orange shrink-0" />
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+
+                <div className="pt-4 border-t border-white/10 space-y-3">
+                  <Button
+                    primary
+                    onClick={() => {
+                      setActiveService(null);
+                      if (onOpenContact) onOpenContact();
+                    }}
+                    className="w-full py-3 text-xs uppercase tracking-wider flex items-center justify-center gap-2"
+                  >
+                    <MessageSquare size={15} />
+                    <span>Enviar un mensaje</span>
+                  </Button>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <a
+                      href={`https://wa.me/59168006660?text=${encodeURIComponent(`Hola VERSE, quiero cotizar el servicio de ${activeService.title}.`)}`}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="py-2.5 px-3 rounded-xl bg-white/5 hover:bg-verse-cyan/15 border border-white/10 hover:border-verse-cyan/40 text-xs text-gray-200 hover:text-white flex items-center justify-center gap-2 transition-all"
+                    >
+                      <Phone size={14} className="text-verse-cyan shrink-0" />
+                      <span>WhatsApp · +591 68006660</span>
+                    </a>
+                    <a
+                      href={`mailto:conexion.verse@gmail.com?subject=${encodeURIComponent(`Cotización: ${activeService.title}`)}`}
+                      className="py-2.5 px-3 rounded-xl bg-white/5 hover:bg-verse-orange/15 border border-white/10 hover:border-verse-orange/40 text-xs text-gray-200 hover:text-white flex items-center justify-center gap-2 transition-all"
+                    >
+                      <Mail size={14} className="text-verse-orange shrink-0" />
+                      <span>conexion.verse@gmail.com</span>
+                    </a>
+                  </div>
+                </div>
+              </div>
             </div>
-          </div>
-        </div>
-      )}
+          </div>,
+          document.body
+        )}
     </section>
   );
 }

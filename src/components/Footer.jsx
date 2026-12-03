@@ -36,35 +36,43 @@ const Footer = ({ setView, onOpenContact }) => {
             Estudio creativo que fusiona arte, tecnología y misticismo para narrar historias mediante experiencias audiovisuales. Transformamos identidades en relatos que trascienden.
           </p>
           
-          {/* Social Media Link Handles */}
-          <div className="flex gap-4 justify-center md:justify-start">
-            <a 
-              href="https://instagram.com" 
-              target="_blank" 
-              rel="noreferrer" 
-              aria-label="Instagram"
-              className="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center text-gray-400 hover:text-white hover:bg-verse-orange hover:shadow-[0_0_15px_rgba(237,98,46,0.5)] transition-all duration-300"
-            >
-              <Instagram size={18} />
-            </a>
-            <a 
-              href="https://youtube.com" 
-              target="_blank" 
-              rel="noreferrer" 
-              aria-label="YouTube"
-              className="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center text-gray-400 hover:text-white hover:bg-verse-purple hover:shadow-[0_0_15px_rgba(135,35,161,0.5)] transition-all duration-300"
-            >
-              <Youtube size={18} />
-            </a>
-            <a 
-              href="https://tiktok.com" 
-              target="_blank" 
-              rel="noreferrer" 
-              aria-label="TikTok"
-              className="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center text-gray-400 hover:text-white hover:bg-verse-cyan hover:shadow-[0_0_15px_rgba(30,207,248,0.5)] transition-all duration-300"
-            >
-              <Music size={18} />
-            </a>
+          {/* Canales activos integrados */}
+          <div className="space-y-2.5 w-full flex flex-col items-center md:items-start">
+            <span className="text-[10px] uppercase font-mono text-gray-400 tracking-[0.22em]">
+              Canales Activos · VERSE Estudio
+            </span>
+            <div className="flex flex-wrap gap-3 justify-center md:justify-start">
+              <a 
+                href="https://instagram.com" 
+                target="_blank" 
+                rel="noreferrer" 
+                aria-label="Instagram"
+                className="inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-white/5 border border-white/10 text-xs text-gray-300 hover:text-white hover:border-verse-orange hover:bg-verse-orange/15 transition-all duration-300"
+              >
+                <Instagram size={15} className="text-verse-orange" />
+                <span>Instagram</span>
+              </a>
+              <a 
+                href="https://tiktok.com" 
+                target="_blank" 
+                rel="noreferrer" 
+                aria-label="TikTok"
+                className="inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-white/5 border border-white/10 text-xs text-gray-300 hover:text-white hover:border-verse-cyan hover:bg-verse-cyan/15 transition-all duration-300"
+              >
+                <Music size={15} className="text-verse-cyan" />
+                <span>TikTok</span>
+              </a>
+              <a 
+                href="https://youtube.com" 
+                target="_blank" 
+                rel="noreferrer" 
+                aria-label="YouTube"
+                className="inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-white/5 border border-white/10 text-xs text-gray-300 hover:text-white hover:border-verse-purple hover:bg-verse-purple/15 transition-all duration-300"
+              >
+                <Youtube size={15} className="text-verse-purple" />
+                <span>YouTube</span>
+              </a>
+            </div>
           </div>
         </div>
 
