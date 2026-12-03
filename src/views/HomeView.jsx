@@ -44,50 +44,34 @@ const HomeView = ({ setView, onOpenContact }) => {
           <div className="absolute top-0 left-0 right-0 h-28 bg-gradient-to-b from-verse-bg to-transparent" />
         </div>
 
-        {/* PANEL ÚNICO PROTAGONISTA: Rostro 3D + Nombre VERSE en Azul Predominante + Eslogan + Copy Post-Evento */}
-        <div className="relative z-10 w-full max-w-4xl mx-auto my-auto">
-          <div className="glass-panel-heavy rounded-3xl border border-verse-blue/40 shadow-[0_0_80px_rgba(0,63,246,0.3)] p-6 sm:p-10 md:p-14 text-center flex flex-col items-center relative overflow-hidden backdrop-blur-2xl">
-            {/* Resplandor bioluminiscente interior del panel */}
-            <div className="absolute -top-24 left-1/2 -translate-x-1/2 w-80 h-80 bg-verse-blue/25 rounded-full blur-3xl pointer-events-none" />
-            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full h-full bg-gradient-to-b from-verse-cyan/5 via-transparent to-verse-blue/10 pointer-events-none" />
+        {/* CONTENIDO PROTAGONISTA SIN TARJETA: Rostro 3D + Logotipo blanco + Eslogan + Botones */}
+        <div className="relative z-10 w-full max-w-4xl mx-auto my-auto text-center flex flex-col items-center px-4">
+          {/* Espaciador calibrado para alojar el Rostro 3D y el logotipo blanco de VERSE */}
+          <div className="w-full h-[290px] sm:h-[350px] md:h-[395px] pointer-events-none flex items-center justify-center" />
+          <h1 className="sr-only">VERSE</h1>
 
-            {/* Espaciador calibrado para alojar el Rostro 3D y el logotipo blanco de VERSE en el epicentro del panel */}
-            <div className="w-full h-[290px] sm:h-[350px] md:h-[395px] pointer-events-none flex items-center justify-center" />
-            <h1 className="sr-only">VERSE</h1>
+          {/* Eslogan Oficial de la Marca */}
+          <h2 className="text-xs sm:text-sm md:text-base font-bold uppercase tracking-[0.25em] text-white/95 mb-8 drop-shadow-[0_2px_12px_rgba(0,0,0,0.85)]">
+            Narrando historias, conectando universos
+          </h2>
 
-            {/* Eslogan Oficial de la Marca */}
-            <h2 className="text-xs sm:text-sm md:text-base font-bold uppercase tracking-[0.25em] text-white/90 mb-6 drop-shadow-[0_2px_10px_rgba(0,0,0,0.8)]">
-              Narrando historias, conectando universos
-            </h2>
-
-            {/* Copywriting enfocado en recibir a la audiencia después del evento */}
-            <p className="text-sm sm:text-base md:text-lg text-gray-200 max-w-2xl font-light leading-relaxed mb-6">
-              Gracias por haber compartido la experiencia con nosotros en vivo. El impacto de lo vivido trasciende el instante: aquí puedes explorar nuestras creaciones completas, descubrir el universo visual de cada producción y comenzar a darle forma a tu propia historia.
-            </p>
-
-            {/* Pregunta en el tiempo (filosofía VERSE) */}
-            <div className="text-xs sm:text-sm text-verse-cyan italic font-serif tracking-wide border-y border-white/10 py-3 px-6 max-w-xl mx-auto mb-8 bg-white/5 rounded-xl">
-              “Si pudieras escribir un mensaje en el tiempo, ¿qué dirías?”
-            </div>
-
-            {/* Acciones para explorar portfolio post-evento o conectar */}
-            <div className="flex flex-col sm:flex-row gap-4 justify-center w-full sm:w-auto">
-              <Button 
-                primary 
-                onClick={() => setView('corredor')} 
-                className="px-8 py-3.5 text-xs uppercase tracking-wider flex items-center justify-center gap-2 shadow-[0_0_25px_rgba(237,98,46,0.4)]"
-              >
-                <span>Revivir la Experiencia & Galería</span>
-                <ArrowRight size={16} />
-              </Button>
-              <Button 
-                onClick={onOpenContact} 
-                className="px-8 py-3.5 text-xs uppercase tracking-wider flex items-center justify-center gap-2 border-verse-blue/50 hover:border-verse-cyan bg-verse-navy/40"
-              >
-                <MessageSquare size={16} />
-                <span>Conectar con el Estudio</span>
-              </Button>
-            </div>
+          {/* Acciones principales */}
+          <div className="flex flex-col sm:flex-row gap-4 justify-center w-full sm:w-auto">
+            <Button 
+              primary 
+              onClick={() => setView('corredor')} 
+              className="px-8 py-3.5 text-xs uppercase tracking-wider flex items-center justify-center gap-2 shadow-[0_0_25px_rgba(237,98,46,0.45)]"
+            >
+              <span>Vivir la Experiencia</span>
+              <ArrowRight size={16} />
+            </Button>
+            <Button 
+              onClick={onOpenContact} 
+              className="px-8 py-3.5 text-xs uppercase tracking-wider flex items-center justify-center gap-2 border-verse-blue/50 hover:border-verse-cyan bg-verse-navy/40 backdrop-blur-md"
+            >
+              <MessageSquare size={16} />
+              <span>Conectar con el Estudio</span>
+            </Button>
           </div>
         </div>
       </section>
