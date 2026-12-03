@@ -92,6 +92,8 @@ export default function Corredor3DView({ setView }) {
     currentYaw: 0,
     currentPitch: 0,
     isDragging: false,
+    pointerStartX: 0,
+    pointerStartY: 0,
     lastX: 0,
     lastY: 0,
     moved: false,
@@ -132,10 +134,11 @@ export default function Corredor3DView({ setView }) {
     }
 
     navRef.current.selectedIndex = idx;
-    // Retroceso sutil del entorno 3D al enfocar la obra
-    navRef.current.targetT = Math.max(0.005, item.t - 0.024);
+    // Retroceso sutil del entorno 3D al enfocar la obra (un poco más atrás en piso/techo para mejor encuadre)
+    const backOffset = item.surface === 'ceiling' || item.surface === 'floor' ? 0.030 : 0.024;
+    navRef.current.targetT = Math.max(0.005, item.t - backOffset);
     navRef.current.targetYaw = item.surface === 'left' ? 0.18 : item.surface === 'right' ? -0.18 : 0;
-    navRef.current.targetPitch = item.surface === 'ceiling' ? 0.22 : item.surface === 'floor' ? -0.22 : 0;
+    navRef.current.targetPitch = item.surface === 'ceiling' ? 0.24 : item.surface === 'floor' ? -0.24 : 0;
     setNearestIndex(idx);
     setIsClosing(false);
     setSelectedExhibit(item);
@@ -202,7 +205,8 @@ export default function Corredor3DView({ setView }) {
 
     const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
     renderer.setSize(width, height);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    const maxDpr = width < 768 ? 1.5 : 2;
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, maxDpr));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
 
     // 2. Trayectoria serpenteante más compacta para acercar las obras (~2 cuadros menos)
@@ -242,10 +246,22 @@ export default function Corredor3DView({ setView }) {
     }
     planeGeo.computeVertexNormals();
 
+    // Geometría más amplia para obras en techo y piso para facilitar su lectura visual
+    const planeGeoFloorCeil = new THREE.PlaneGeometry(5.6, 3.65, 16, 1);
+    const fcAttr = planeGeoFloorCeil.attributes.position;
+    for (let i = 0; i < fcAttr.count; i++) {
+      const px = fcAttr.getX(i);
+      const norm = px / 2.8;
+      fcAttr.setZ(i, -0.18 * (norm * norm));
+    }
+    planeGeoFloorCeil.computeVertexNormals();
+
     const exhibitEntries = CORRIDOR_EXHIBITS.map((exhibit, idx) => {
       const { pos, right, up, tangent } = getStableFrame(curve, exhibit.t);
       const basePos = pos.clone();
       const lookTarget = pos.clone();
+
+      const isFloorOrCeil = exhibit.surface === 'ceiling' || exhibit.surface === 'floor';
 
       if (exhibit.surface === 'left') {
         basePos.addScaledVector(right, -(HALF_W - 0.16));
@@ -254,11 +270,13 @@ export default function Corredor3DView({ setView }) {
         basePos.addScaledVector(right, HALF_W - 0.16);
         lookTarget.copy(basePos).sub(right);
       } else if (exhibit.surface === 'ceiling') {
-        basePos.addScaledVector(up, HALF_H - 0.16);
-        lookTarget.copy(basePos).sub(up);
+        basePos.addScaledVector(up, HALF_H - 0.32);
+        // Inclinar suavemente hacia el espectador que avanza para mejorar visibilidad
+        lookTarget.copy(basePos).sub(up).addScaledVector(tangent, -1.65);
       } else {
-        basePos.addScaledVector(up, -(HALF_H - 0.16));
-        lookTarget.copy(basePos).add(up);
+        basePos.addScaledVector(up, -(HALF_H - 0.32));
+        // Inclinar suavemente hacia el espectador que avanza para mejorar visibilidad
+        lookTarget.copy(basePos).add(up).addScaledVector(tangent, -1.65);
       }
 
       const mat = new THREE.MeshBasicMaterial({
@@ -268,7 +286,7 @@ export default function Corredor3DView({ setView }) {
         side: THREE.DoubleSide
       });
 
-      const mesh = new THREE.Mesh(planeGeo, mat);
+      const mesh = new THREE.Mesh(isFloorOrCeil ? planeGeoFloorCeil : planeGeo, mat);
       mesh.position.copy(basePos);
       if (exhibit.surface === 'ceiling') {
         mesh.up.copy(tangent);
@@ -331,6 +349,7 @@ export default function Corredor3DView({ setView }) {
     const raycaster = new THREE.Raycaster();
 
     const pickExhibitAt = (clientX, clientY) => {
+      if (navRef.current.selectedIndex !== -1) return false;
       const rect = canvas.getBoundingClientRect();
       const pointer = new THREE.Vector2(
         ((clientX - rect.left) / rect.width) * 2 - 1,
@@ -340,7 +359,9 @@ export default function Corredor3DView({ setView }) {
       const hits = raycaster.intersectObjects(exhibitEntries);
       if (hits.length > 0) {
         openExhibit(hits[0].object.userData.exhibitIndex);
+        return true;
       }
+      return false;
     };
 
     const onWheel = (e) => {
@@ -353,6 +374,8 @@ export default function Corredor3DView({ setView }) {
       if (e.pointerType === 'touch') return;
       navRef.current.isDragging = true;
       navRef.current.moved = false;
+      navRef.current.pointerStartX = e.clientX;
+      navRef.current.pointerStartY = e.clientY;
       navRef.current.lastX = e.clientX;
       navRef.current.lastY = e.clientY;
     };
@@ -361,11 +384,12 @@ export default function Corredor3DView({ setView }) {
       if (e.pointerType === 'touch' || !navRef.current.isDragging) return;
       const dx = e.clientX - navRef.current.lastX;
       const dy = e.clientY - navRef.current.lastY;
-      if (Math.abs(dx) > 4 || Math.abs(dy) > 4) navRef.current.moved = true;
+      const totalDist = Math.hypot(e.clientX - navRef.current.pointerStartX, e.clientY - navRef.current.pointerStartY);
+      if (totalDist > 12) navRef.current.moved = true;
       navRef.current.lastX = e.clientX;
       navRef.current.lastY = e.clientY;
       navRef.current.targetYaw = Math.max(-0.75, Math.min(0.75, navRef.current.targetYaw - dx * 0.003));
-      navRef.current.targetPitch = Math.max(-0.4, Math.min(0.45, navRef.current.targetPitch - dy * 0.003));
+      navRef.current.targetPitch = Math.max(-0.45, Math.min(0.45, navRef.current.targetPitch - dy * 0.003));
     };
 
     const onPointerUp = (e) => {
@@ -396,7 +420,8 @@ export default function Corredor3DView({ setView }) {
       navRef.current.lastX = t.clientX;
       navRef.current.lastY = t.clientY;
 
-      if (Math.abs(t.clientX - navRef.current.touchStartX) > 8 || Math.abs(t.clientY - navRef.current.touchStartY) > 8) {
+      const totalDist = Math.hypot(t.clientX - navRef.current.touchStartX, t.clientY - navRef.current.touchStartY);
+      if (totalDist > 14) {
         navRef.current.touchMoved = true;
       }
 
@@ -413,7 +438,10 @@ export default function Corredor3DView({ setView }) {
     const onTouchEnd = (e) => {
       if (!navRef.current.touchMoved && e.changedTouches.length === 1) {
         const t = e.changedTouches[0];
-        pickExhibitAt(t.clientX, t.clientY);
+        if (pickExhibitAt(t.clientX, t.clientY)) {
+          // Evita que el navegador dispare un click fantasma sobre el overlay recién montado
+          if (e.cancelable) e.preventDefault();
+        }
       }
     };
 
@@ -442,7 +470,7 @@ export default function Corredor3DView({ setView }) {
     window.addEventListener('pointerup', onPointerUp);
     canvas.addEventListener('touchstart', onTouchStart, { passive: true });
     canvas.addEventListener('touchmove', onTouchMove, { passive: false });
-    canvas.addEventListener('touchend', onTouchEnd, { passive: true });
+    canvas.addEventListener('touchend', onTouchEnd, { passive: false });
     window.addEventListener('keydown', onKeyDown);
     window.addEventListener('keyup', onKeyUp);
     window.addEventListener('resize', onResize);
@@ -548,6 +576,7 @@ export default function Corredor3DView({ setView }) {
       wireGeo.dispose();
       wireMat.dispose();
       planeGeo.dispose();
+      planeGeoFloorCeil.dispose();
       exhibitEntries.forEach((m) => m.material.dispose());
       loadedTextures.forEach((t) => t.dispose());
       loadedTextures.clear();

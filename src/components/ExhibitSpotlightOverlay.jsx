@@ -116,7 +116,7 @@ export default function ExhibitSpotlightOverlay({
       onTouchStart={handleTouchStart}
       onTouchMove={handleTouchMove}
       onTouchEnd={handleTouchEnd}
-      className={`fixed inset-0 z-40 flex flex-col md:portrait:flex-col md:landscape:flex-row lg:flex-row items-center justify-center px-4 py-5 md:px-8 lg:px-14 transition-[opacity,backdrop-filter] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] bg-[#01081f]/40 ${
+      className={`fixed inset-0 z-50 flex flex-col md:portrait:flex-col md:landscape:flex-row lg:flex-row items-center justify-center px-4 py-5 md:px-8 lg:px-14 transition-[opacity,backdrop-filter] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] bg-[#01081f]/40 ${
         photoSettled ? 'opacity-100 backdrop-blur-[8px] md:backdrop-blur-[14px]' : 'opacity-0 backdrop-blur-none'
       }`}
     >
@@ -189,7 +189,9 @@ export default function ExhibitSpotlightOverlay({
         </p>
 
         <div
-          className={`flex flex-wrap items-center gap-4 ${metaProps.className}`}
+          className={`flex flex-wrap items-center gap-4 ${metaProps.className} ${
+            textVisible && !isClosing ? 'pointer-events-auto' : 'pointer-events-none'
+          }`}
           style={metaProps.style}
         >
           <button
