@@ -277,11 +277,6 @@ export default function CreemosAlgoJuntosSection({ onOpenContact }) {
             aria-hidden="true"
           />
 
-          <span className="relative z-10 inline-flex items-center gap-2 text-[11px] uppercase tracking-[0.28em] text-verse-cyan font-mono font-bold mb-6">
-            <Sparkles size={13} className="text-verse-orange" />
-            <span>Servicios · Dirección Editorial</span>
-          </span>
-
           <h2 className="relative z-10 flex flex-wrap justify-center items-baseline gap-x-4 sm:gap-x-6 gap-y-2 text-4xl sm:text-6xl md:text-7xl font-black tracking-tight leading-none select-none">
             {HEADLINE_WORDS.map((word, idx) => (
               <span

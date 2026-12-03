@@ -91,7 +91,6 @@ const EstudioView = () => {
            ======================================================== */}
         <section className="space-y-16">
           <div className="text-center">
-            <span className="text-xs uppercase tracking-widest text-verse-cyan font-bold block mb-2 font-mono">El Origen del Mensaje</span>
             <SectionHeading 
               title="¿Quiénes Somos?" 
               subtitle="Una hermandad de creadores dedicada a fusionar arte, tecnología y misticismo para narrar historias trascendentes."
@@ -174,7 +173,6 @@ const EstudioView = () => {
            ======================================================== */}
         <section className="space-y-12">
           <div className="text-center">
-            <span className="text-xs uppercase tracking-widest text-verse-cyan font-bold block mb-2 font-mono">Archivos Sensoriales</span>
             <h2 className="text-4xl md:text-5xl font-black text-white font-serif leading-tight">Portafolio</h2>
             <p className="text-gray-400 text-sm md:text-base max-w-xl mx-auto font-light mt-3 leading-relaxed">
               Explora las cuatro dimensiones de nuestra obra visual. Utiliza las pestañas interactivas para viajar entre narrativas.
@@ -398,7 +396,6 @@ const EstudioView = () => {
            ======================================================== */}
         <section className="space-y-16">
           <div className="text-center">
-            <span className="text-xs uppercase tracking-widest text-verse-cyan font-bold block mb-2 font-mono">Soluciones Creativas</span>
             <h2 className="text-4xl md:text-5xl font-black text-white font-serif leading-tight">Servicios Creativos</h2>
             <p className="text-gray-400 text-sm md:text-base max-w-xl mx-auto font-light mt-3 leading-relaxed">
               Diseño, dirección y distribución metodológica de contenidos de alto impacto estético y estratégico. Puedes ver y adquirir nuestros planes optimizados en la Tienda.
@@ -452,7 +449,6 @@ const EstudioView = () => {
           {/* The Creative Triad Block */}
           <div className="pt-16 border-t border-white/5">
             <div className="text-center mb-12">
-              <span className="text-xs uppercase tracking-widest text-verse-cyan font-bold block mb-2">METODOLOGÍA DE TRABAJO</span>
               <h3 className="text-3xl font-bold text-white font-serif tracking-wide">Nuestra Tríada Creativa</h3>
               <p className="text-gray-400 text-xs max-w-xl mx-auto font-light mt-2">
                 Fusión metódica para manifestar historias con propósito y valor estético.
@@ -507,7 +503,6 @@ const EstudioView = () => {
            ======================================================== */}
         <section className="space-y-16">
           <div className="text-center">
-            <span className="text-xs uppercase tracking-widest text-verse-cyan font-bold block mb-2 font-mono">Alianzas de Valor</span>
             <h2 className="text-4xl md:text-5xl font-black text-white font-serif leading-tight">Colaboraciones</h2>
             <p className="text-gray-400 text-sm md:text-base max-w-xl mx-auto font-light mt-3 leading-relaxed">
               Buscamos fundaciones, gestores culturales y marcas conscientes para crear proyectos cinematográficos que despierten y preserven la cultura.

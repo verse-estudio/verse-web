@@ -51,19 +51,9 @@ const HomeView = ({ setView, onOpenContact }) => {
             <div className="absolute -top-24 left-1/2 -translate-x-1/2 w-80 h-80 bg-verse-blue/25 rounded-full blur-3xl pointer-events-none" />
             <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full h-full bg-gradient-to-b from-verse-cyan/5 via-transparent to-verse-blue/10 pointer-events-none" />
 
-            {/* Badge de Bienvenida Post-Evento */}
-            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-verse-blue/20 border border-verse-blue/50 text-verse-cyan text-xs sm:text-sm font-semibold tracking-widest uppercase mb-4 shadow-[0_0_20px_rgba(30,207,248,0.2)]">
-              <Sparkles size={14} className="text-verse-cyan animate-pulse" />
-              <span>Conexión Post-Evento • Bienvenidos</span>
-            </div>
-
-            {/* Espaciador calibrado para alojar el Rostro 3D de VERSE en el epicentro superior del panel */}
-            <div className="w-full h-[220px] sm:h-[260px] md:h-[290px] pointer-events-none flex items-center justify-center" />
-
-            {/* Nombre Principal VERSE en un solo color azul predominante del design system (#003FF6 / text-verse-blue) */}
-            <h1 className="text-5xl sm:text-7xl md:text-8xl font-black tracking-[0.2em] uppercase text-verse-blue drop-shadow-[0_0_35px_rgba(0,63,246,0.7)] select-none my-2 font-sans">
-              VERSE
-            </h1>
+            {/* Espaciador calibrado para alojar el Rostro 3D y el logotipo blanco de VERSE en el epicentro del panel */}
+            <div className="w-full h-[290px] sm:h-[350px] md:h-[395px] pointer-events-none flex items-center justify-center" />
+            <h1 className="sr-only">VERSE</h1>
 
             {/* Eslogan Oficial de la Marca */}
             <h2 className="text-xs sm:text-sm md:text-base font-bold uppercase tracking-[0.25em] text-white/90 mb-6 drop-shadow-[0_2px_10px_rgba(0,0,0,0.8)]">
@@ -109,9 +99,6 @@ const HomeView = ({ setView, onOpenContact }) => {
       <section className="py-24 px-4 relative z-10 border-y border-white/5 backdrop-blur-sm bg-verse-navy/40">
         <div className="max-w-6xl mx-auto relative z-10">
           <div className="text-center max-w-3xl mx-auto mb-16">
-            <span className="text-xs uppercase tracking-widest text-verse-cyan font-mono font-bold block mb-2">
-              EL ORIGEN • CANVAS DE NEGOCIO
-            </span>
             <h2 className="text-3xl md:text-5xl font-black text-white font-sans tracking-tight leading-tight">
               <span className="font-decorative text-4xl md:text-6xl text-verse-cyan font-normal mr-1">A</span>
               <span> Quienes Buscan Trascender lo Convencional</span>
@@ -202,10 +189,6 @@ const HomeView = ({ setView, onOpenContact }) => {
             <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-gradient-to-r from-verse-orange/20 via-verse-yellow/20 to-verse-cyan/20 rounded-full blur-[90px] pointer-events-none" />
 
             <div className="relative z-10 max-w-3xl mx-auto space-y-6">
-              <span className="text-xs uppercase tracking-widest text-verse-yellow font-mono font-bold block">
-                EL DESENLACE • COMIENZA EL VIAJE
-              </span>
-              
               <h2 className="text-3xl md:text-5xl lg:text-6xl font-black text-white font-sans leading-tight">
                 <span className="font-decorative text-4xl md:text-6xl lg:text-7xl text-verse-yellow font-normal mr-1">¿Q</span>
                 <span>ué historia deseas inmortalizar en el tiempo?</span>

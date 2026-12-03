@@ -307,20 +307,26 @@ export default function Verse3DLogoCanvas({
 
   return (
     <>
-      {/* STRAIGHT WORDMARK LOGO (Centered on mobile format to avoid overlapping hamburger menu; beside 3D logo on desktop) */}
+      {/* STRAIGHT WHITE WORDMARK LOGO (Hero debajo de la careta 3D y viaja junto con ella al encabezado al hacer scroll) */}
       <div
         onClick={onLogoClick}
-        className={`fixed top-4 sm:top-5 md:top-6.5 left-1/2 -translate-x-1/2 md:left-auto md:translate-x-0 md:right-28 lg:right-32 z-40 flex items-center transition-all duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] select-none cursor-pointer group ${
-          isDocked && !isMenuOpen
-            ? 'opacity-100 pointer-events-auto' 
-            : 'opacity-0 pointer-events-none'
+        className={`fixed z-40 flex items-center justify-center transition-all duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] select-none cursor-pointer group ${
+          isDocked
+            ? `top-4 sm:top-5 md:top-6.5 left-1/2 -translate-x-1/2 md:left-auto md:translate-x-0 md:right-28 lg:right-32 ${
+                isMenuOpen ? 'opacity-0 pointer-events-none' : 'opacity-100 pointer-events-auto'
+              }`
+            : `top-[325px] sm:top-[395px] md:top-[440px] left-1/2 -translate-x-1/2 ${
+                isMenuOpen ? 'opacity-0 pointer-events-none' : 'opacity-100 pointer-events-auto'
+              }`
         }`}
         title="VERSE Estudio Audiovisual - Volver arriba"
       >
         <img 
           src="/assets/logo/verse_wordmark_straight_white.webp" 
           alt="VERSE" 
-          className="h-5 sm:h-6 md:h-7.5 object-contain filter drop-shadow-[0_2px_14px_rgba(0,0,0,0.9)] brightness-110 group-hover:brightness-125 transition-all" 
+          className={`object-contain filter drop-shadow-[0_2px_18px_rgba(0,0,0,0.85)] brightness-110 group-hover:brightness-125 transition-all duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+            isDocked ? 'h-5 sm:h-6 md:h-7.5' : 'h-10 sm:h-12 md:h-14'
+          }`} 
         />
       </div>
 

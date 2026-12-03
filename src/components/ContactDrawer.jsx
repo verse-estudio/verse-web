@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { X, Send, Sparkles, MessageSquare } from 'lucide-react';
+import { X, Send, Sparkles, MessageSquare, Phone, Mail } from 'lucide-react';
 import Button from './Button';
 
 const ContactDrawer = ({ isOpen, onClose }) => {
@@ -65,8 +65,38 @@ const ContactDrawer = ({ isOpen, onClose }) => {
               <form onSubmit={handleSubmit} className="flex-1 flex flex-col justify-between p-6 overflow-y-auto no-scrollbar">
                 <div className="space-y-6">
                   <p className="text-sm text-gray-400 leading-relaxed font-light">
-                    Transformamos identidades en piezas visuales que trascienden el olvido. Comparte tu visión con nosotros y permitamos que tu mensaje resuene.
+                    Transformamos identidades en piezas visuales que trascienden el olvido. Comparte tu visión con nosotros o contáctanos directo por WhatsApp o correo.
                   </p>
+
+                  {/* Canales directos: WhatsApp y Correo oficial */}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <a
+                      href="https://wa.me/59168006660"
+                      target="_blank"
+                      rel="noreferrer"
+                      className="flex items-center gap-2.5 p-3 rounded-2xl bg-verse-navy/60 border border-verse-cyan/30 hover:border-verse-cyan hover:bg-verse-cyan/10 transition-all group"
+                    >
+                      <div className="p-2 rounded-xl bg-verse-cyan/15 text-verse-cyan">
+                        <Phone size={16} />
+                      </div>
+                      <div className="min-w-0">
+                        <span className="block text-[10px] uppercase tracking-wider text-verse-cyan font-bold">WhatsApp</span>
+                        <span className="block text-xs text-white truncate">+591 68006660</span>
+                      </div>
+                    </a>
+                    <a
+                      href="mailto:conexion.verse@gmail.com"
+                      className="flex items-center gap-2.5 p-3 rounded-2xl bg-verse-navy/60 border border-verse-orange/30 hover:border-verse-orange hover:bg-verse-orange/10 transition-all group"
+                    >
+                      <div className="p-2 rounded-xl bg-verse-orange/15 text-verse-orange">
+                        <Mail size={16} />
+                      </div>
+                      <div className="min-w-0">
+                        <span className="block text-[10px] uppercase tracking-wider text-verse-orange font-bold">Correo</span>
+                        <span className="block text-xs text-white truncate">conexion.verse@gmail.com</span>
+                      </div>
+                    </a>
+                  </div>
 
                   {/* Name Input */}
                   <div className="space-y-1">
@@ -89,7 +119,7 @@ const ContactDrawer = ({ isOpen, onClose }) => {
                       required
                       value={formData.email}
                       onChange={(e) => setFormData({...formData, email: e.target.value})}
-                      placeholder="ejemplo@verse-estudio.com"
+                      placeholder="conexion.verse@gmail.com"
                       className="w-full bg-verse-navy/50 border border-white/10 rounded-2xl py-3 px-4 text-white focus:outline-none focus:border-verse-cyan focus:ring-1 focus:ring-verse-cyan transition-colors placeholder:text-gray-600"
                     />
                   </div>

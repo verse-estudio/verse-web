@@ -1,5 +1,5 @@
 ﻿import React, { useEffect } from 'react';
-import { Menu, X, ShoppingCart, MessageSquare, ArrowRight, Instagram, Youtube, Sparkles } from 'lucide-react';
+import { Menu, X, ShoppingCart, MessageSquare, ArrowRight, Instagram, Youtube, Sparkles, Mail, Phone } from 'lucide-react';
 import Button from './Button';
 
 /**
@@ -24,7 +24,8 @@ const Navigation = ({
     { id: 'estudio', label: 'Estudio', subtitle: 'Filosofía y Creación' },
     { id: 'experiencias', label: 'Experiencias', subtitle: 'Instalaciones y Cine' },
     { id: 'corredor', label: 'Corredor 3D', subtitle: 'Galería Inmersiva' },
-    { id: 'tienda', label: 'Tienda', subtitle: 'Piezas y Coleccionables' }
+    { id: 'tienda', label: 'Tienda', subtitle: 'Piezas y Coleccionables' },
+    { id: 'contacto', label: 'Contacto', subtitle: 'WhatsApp · Correo · Formulario', isContact: true }
   ];
 
   // Close menu on ESC key
@@ -120,7 +121,14 @@ const Navigation = ({
                   return (
                     <button
                       key={link.id}
-                      onClick={() => navigateTo(link.id)}
+                      onClick={() => {
+                        if (link.isContact) {
+                          setIsMenuOpen(false);
+                          onOpenContact();
+                        } else {
+                          navigateTo(link.id);
+                        }
+                      }}
                       className={`group w-full text-left p-3.5 rounded-2xl transition-all duration-300 flex items-center justify-between ${
                         isActive 
                           ? 'bg-verse-cyan/15 text-verse-cyan border border-verse-cyan/30 shadow-[0_0_20px_rgba(30,207,248,0.15)]' 
@@ -187,6 +195,26 @@ const Navigation = ({
                 <MessageSquare size={16} />
                 <span>Iniciar Conversación</span>
               </Button>
+
+              {/* Direct WhatsApp & Email shortcuts */}
+              <div className="grid grid-cols-2 gap-2.5">
+                <a
+                  href="https://wa.me/59168006660"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="py-2.5 px-3 rounded-xl bg-white/5 hover:bg-verse-cyan/15 border border-white/10 hover:border-verse-cyan/40 text-xs text-gray-200 hover:text-white flex items-center justify-center gap-2 transition-all"
+                >
+                  <Phone size={14} className="text-verse-cyan" />
+                  <span>WhatsApp</span>
+                </a>
+                <a
+                  href="mailto:conexion.verse@gmail.com"
+                  className="py-2.5 px-3 rounded-xl bg-white/5 hover:bg-verse-orange/15 border border-white/10 hover:border-verse-orange/40 text-xs text-gray-200 hover:text-white flex items-center justify-center gap-2 transition-all"
+                >
+                  <Mail size={14} className="text-verse-orange" />
+                  <span>Correo</span>
+                </a>
+              </div>
 
               {/* Philosophy Slogan */}
               <p className="text-xs text-gray-400 text-center italic mt-2">
