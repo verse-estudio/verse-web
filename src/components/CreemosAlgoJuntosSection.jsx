@@ -20,8 +20,8 @@ const SERVICES = [
     accent: 'text-verse-cyan',
     borderGlow: 'hover:border-verse-cyan/50 hover:shadow-[0_20px_60px_rgba(30,207,248,0.18)]',
     icon: Film,
-    layoutClass: 'lg:col-span-7 lg:mt-0',
-    imageHeight: 'h-72 sm:h-80 lg:h-[420px]'
+    layoutClass: 'lg:col-span-4 lg:mt-0',
+    imageHeight: 'h-48 sm:h-52 lg:h-56'
   },
   {
     id: 'fotografia',
@@ -40,8 +40,8 @@ const SERVICES = [
     accent: 'text-verse-orange',
     borderGlow: 'hover:border-verse-orange/50 hover:shadow-[0_20px_60px_rgba(237,98,46,0.2)]',
     icon: Camera,
-    layoutClass: 'lg:col-span-5 lg:mt-24',
-    imageHeight: 'h-80 sm:h-96 lg:h-[460px]'
+    layoutClass: 'lg:col-span-4 lg:mt-7',
+    imageHeight: 'h-48 sm:h-52 lg:h-56'
   },
   {
     id: 'branding',
@@ -60,8 +60,8 @@ const SERVICES = [
     accent: 'text-verse-yellow',
     borderGlow: 'hover:border-verse-yellow/50 hover:shadow-[0_20px_60px_rgba(255,210,19,0.18)]',
     icon: Layers,
-    layoutClass: 'lg:col-span-8 lg:col-start-3 lg:mt-8',
-    imageHeight: 'h-72 sm:h-80 lg:h-[360px]'
+    layoutClass: 'lg:col-span-4 lg:mt-2',
+    imageHeight: 'h-48 sm:h-52 lg:h-56'
   }
 ];
 
@@ -259,7 +259,7 @@ export default function CreemosAlgoJuntosSection({ onOpenContact }) {
   return (
     <section
       ref={sectionRef}
-      className="py-24 sm:py-32 px-4 sm:px-6 relative z-10 border-t border-white/5 bg-verse-navy/35 overflow-hidden"
+      className="py-16 sm:py-20 px-4 sm:px-6 relative z-10 border-t border-white/5 bg-verse-navy/35 overflow-hidden"
     >
       <div className="max-w-6xl mx-auto">
         {/* 1. ENCABEZADO FLOTANTE MAGNÉTICO CON PARTÍCULAS (APARECE PRIMERO) */}
@@ -267,7 +267,7 @@ export default function CreemosAlgoJuntosSection({ onOpenContact }) {
           ref={headlineRef}
           onMouseMove={handleHeadlineMouseMove}
           onMouseLeave={handleHeadlineMouseLeave}
-          className={`relative py-14 sm:py-20 mb-14 sm:mb-20 flex flex-col items-center text-center transition-all duration-700 ease-out ${
+          className={`relative py-8 sm:py-10 mb-8 sm:mb-10 flex flex-col items-center text-center transition-all duration-700 ease-out ${
             inView ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'
           }`}
         >
@@ -277,7 +277,7 @@ export default function CreemosAlgoJuntosSection({ onOpenContact }) {
             aria-hidden="true"
           />
 
-          <h2 className="relative z-10 flex flex-wrap justify-center items-baseline gap-x-4 sm:gap-x-6 gap-y-2 text-4xl sm:text-6xl md:text-7xl font-black tracking-tight leading-none select-none">
+          <h2 className="relative z-10 flex flex-wrap justify-center items-baseline gap-x-4 sm:gap-x-6 gap-y-2 text-4xl sm:text-5xl md:text-6xl font-black tracking-tight leading-none select-none">
             {HEADLINE_WORDS.map((word, idx) => (
               <span
                 key={word.text}
@@ -300,13 +300,13 @@ export default function CreemosAlgoJuntosSection({ onOpenContact }) {
             ))}
           </h2>
 
-          <p className="relative z-10 text-gray-300 font-light text-sm sm:text-base md:text-lg max-w-xl mt-7 leading-relaxed">
+          <p className="relative z-10 text-gray-300 font-light text-xs sm:text-sm md:text-base max-w-xl mt-4 leading-relaxed">
             Una curaduría de servicios audiovisuales, fotográficos y de marca diseñados para transformar tu visión en un universo con identidad propia.
           </p>
         </div>
 
-        {/* 2. GRID EDITORIAL ASIMÉTRICO DE LOS 3 SERVICIOS (APARECE DESPUÉS DEL TÍTULO) */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+        {/* 2. GRID EDITORIAL ASIMÉTRICO COMPACTO: LAS 3 OPCIONES EN UN MISMO PANEL */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           {SERVICES.map((service, idx) => {
             const Icon = service.icon;
             return (
@@ -345,14 +345,14 @@ export default function CreemosAlgoJuntosSection({ onOpenContact }) {
                 </div>
 
                 {/* Pie editorial de la tarjeta */}
-                <div className="p-6 sm:p-8 flex flex-col gap-2">
-                  <span className={`text-[10px] font-mono uppercase tracking-[0.22em] font-bold ${service.accent}`}>
+                <div className="p-5 sm:p-6 flex flex-col gap-1.5">
+                  <span className={`text-[10px] font-mono uppercase tracking-[0.2em] font-bold ${service.accent}`}>
                     {service.subtitle}
                   </span>
-                  <h3 className="text-2xl sm:text-3xl font-serif font-bold text-white leading-tight group-hover:text-verse-cyan transition-colors">
+                  <h3 className="text-xl sm:text-2xl font-serif font-bold text-white leading-tight group-hover:text-verse-cyan transition-colors">
                     {service.title}
                   </h3>
-                  <p className="text-gray-300 text-xs sm:text-sm font-light leading-relaxed mt-1">
+                  <p className="text-gray-300 text-xs font-light leading-relaxed mt-0.5">
                     {service.shortDesc}
                   </p>
                 </div>

@@ -77,12 +77,14 @@ function buildWindingWireframeGeometry(curve) {
   return { geometry, totalVertices: positions.length / 3 };
 }
 
-export default function Corredor3DView({ setView }) {
+export default function Corredor3DView({ setView, embedded = false }) {
+  const wrapperRef = useRef(null);
   const stageRef = useRef(null);
   const canvasRef = useRef(null);
   const cameraRef = useRef(null);
   const exhibitMeshesRef = useRef([]);
   const curveRef = useRef(null);
+  const exitBridgeRef = useRef(null);
 
   const navRef = useRef({
     targetT: 0.02,
@@ -174,11 +176,23 @@ export default function Corredor3DView({ setView }) {
     const item = CORRIDOR_EXHIBITS[idx];
     if (!item) return;
     closeExhibit();
-    navRef.current.targetT = Math.max(0.005, item.t - 0.022);
+    const target = Math.max(0.005, item.t - 0.022);
+    if (embedded && wrapperRef.current) {
+      const rect = wrapperRef.current.getBoundingClientRect();
+      const wrapperTop = window.scrollY + rect.top;
+      const scrollable = Math.max(1, wrapperRef.current.offsetHeight - window.innerHeight);
+      const ratio = (target - 0.01) / (0.985 - 0.01);
+      window.scrollTo({
+        top: wrapperTop + Math.max(0, Math.min(1, ratio)) * scrollable,
+        behavior: 'smooth'
+      });
+    } else {
+      navRef.current.targetT = target;
+    }
     navRef.current.targetYaw = 0;
     navRef.current.targetPitch = 0;
     setNearestIndex(idx);
-  }, [closeExhibit]);
+  }, [closeExhibit, embedded]);
 
   useEffect(() => {
     const handleEsc = (e) => {
@@ -367,9 +381,19 @@ export default function Corredor3DView({ setView }) {
     };
 
     const onWheel = (e) => {
+      if (embedded) return;
       e.preventDefault();
       if (navRef.current.selectedIndex !== -1) return;
       navRef.current.targetT = Math.max(0.005, Math.min(0.985, navRef.current.targetT + e.deltaY * 0.00013));
+    };
+
+    const onWindowScroll = () => {
+      if (!embedded || !wrapperRef.current || navRef.current.selectedIndex !== -1) return;
+      const rect = wrapperRef.current.getBoundingClientRect();
+      const scrollable = Math.max(1, wrapperRef.current.offsetHeight - window.innerHeight);
+      const rawProgress = -rect.top / scrollable;
+      const clamped = Math.max(0, Math.min(1, rawProgress));
+      navRef.current.targetT = 0.01 + clamped * (0.985 - 0.01);
     };
 
     const onPointerDown = (e) => {
@@ -415,7 +439,6 @@ export default function Corredor3DView({ setView }) {
 
     const onTouchMove = (e) => {
       if (e.touches.length !== 1) return;
-      e.preventDefault();
       const t = e.touches[0];
       const dx = t.clientX - navRef.current.lastX;
       const dy = t.clientY - navRef.current.lastY;
@@ -428,11 +451,15 @@ export default function Corredor3DView({ setView }) {
       }
 
       if (Math.abs(dy) >= Math.abs(dx)) {
-        // Swipe arriba (dy < 0) avanza hacia adelante; Swipe abajo (dy > 0) retrocede
-        if (navRef.current.selectedIndex === -1) {
-          navRef.current.targetT = Math.max(0.005, Math.min(0.985, navRef.current.targetT - dy * 0.00038));
+        // En modo embebido dejamos fluir el scroll vertical nativo del documento
+        if (!embedded) {
+          e.preventDefault();
+          if (navRef.current.selectedIndex === -1) {
+            navRef.current.targetT = Math.max(0.005, Math.min(0.985, navRef.current.targetT - dy * 0.00038));
+          }
         }
       } else {
+        if (!embedded) e.preventDefault();
         navRef.current.targetYaw = Math.max(-0.75, Math.min(0.75, navRef.current.targetYaw - dx * 0.004));
       }
     };
@@ -466,33 +493,42 @@ export default function Corredor3DView({ setView }) {
       renderer.setSize(w, h);
     };
 
-    container.addEventListener('wheel', onWheel, { passive: false });
+    if (!embedded) {
+      container.addEventListener('wheel', onWheel, { passive: false });
+    } else {
+      window.addEventListener('scroll', onWindowScroll, { passive: true });
+      onWindowScroll();
+    }
     canvas.addEventListener('pointerdown', onPointerDown);
     window.addEventListener('pointermove', onPointerMove);
     window.addEventListener('pointerup', onPointerUp);
     canvas.addEventListener('touchstart', onTouchStart, { passive: true });
-    canvas.addEventListener('touchmove', onTouchMove, { passive: false });
+    canvas.addEventListener('touchmove', onTouchMove, { passive: embedded });
     canvas.addEventListener('touchend', onTouchEnd, { passive: false });
     window.addEventListener('keydown', onKeyDown);
     window.addEventListener('keyup', onKeyUp);
     window.addEventListener('resize', onResize);
 
-    // 6. Loop principal + animación de construcción inicial
+    // 6. Loop principal + animación de construcción inicial (con pausa fuera del viewport en modo embebido)
     let animId = null;
-    const startTime = performance.now();
-    const BUILD_DURATION = 2200;
+    let isSectionVisible = !embedded;
+    let buildStartTime = embedded ? null : performance.now();
+    const BUILD_DURATION = 2000;
     let lastNearest = 0;
 
     const camLookMatrix = new THREE.Matrix4();
     const baseCamQuat = new THREE.Quaternion();
     const offsetEuler = new THREE.Euler(0, 0, 0, 'YXZ');
     const offsetQuat = new THREE.Quaternion();
-    const peeledPos = new THREE.Vector3();
-    const peeledQuat = new THREE.Quaternion();
 
     const animate = (now) => {
+      if (!isSectionVisible) {
+        animId = null;
+        return;
+      }
       animId = requestAnimationFrame(animate);
-      const elapsed = now - startTime;
+      if (buildStartTime === null) buildStartTime = now;
+      const elapsed = now - buildStartTime;
       const s = navRef.current;
 
       // Animación de construcción inicial (trazado progresivo + parpadeo eléctrico)
@@ -507,8 +543,8 @@ export default function Corredor3DView({ setView }) {
         wireMat.opacity += (0.85 - wireMat.opacity) * 0.08;
       }
 
-      // Teclado W/S o flechas
-      if (s.selectedIndex === -1) {
+      // Teclado W/S o flechas (solo en modo standalone)
+      if (!embedded && s.selectedIndex === -1) {
         if (s.keys.has('arrowup') || s.keys.has('w')) {
           s.targetT = Math.min(0.985, s.targetT + 0.0015);
         }
@@ -517,7 +553,7 @@ export default function Corredor3DView({ setView }) {
         }
       }
 
-      s.currentT += (s.targetT - s.currentT) * 0.08;
+      s.currentT += (s.targetT - s.currentT) * 0.09;
       s.currentYaw += (s.targetYaw - s.currentYaw) * 0.08;
       s.currentPitch += (s.targetPitch - s.currentPitch) * 0.08;
 
@@ -531,6 +567,16 @@ export default function Corredor3DView({ setView }) {
       camera.quaternion.copy(baseCamQuat).multiply(offsetQuat);
 
       ensureLazyTextures(s.currentT);
+
+      // Efecto parallax de salida hacia "Creemos algo juntos" al final del corredor (t >= 0.84)
+      if (embedded && exitBridgeRef.current) {
+        const exitP = Math.max(0, Math.min(1, (s.currentT - 0.84) / 0.145));
+        const easedExit = 1 - Math.pow(1 - exitP, 2.2);
+        exitBridgeRef.current.style.opacity = String(easedExit.toFixed(3));
+        const ty = (1 - easedExit) * 72;
+        const sc = 0.82 + easedExit * 0.2;
+        exitBridgeRef.current.style.transform = `translate3d(0px, ${ty.toFixed(1)}px, 0px) scale(${sc.toFixed(3)})`;
+      }
 
       // Despegue fluido de la obra seleccionada
       exhibitEntries.forEach((mesh, idx) => {
@@ -561,11 +607,27 @@ export default function Corredor3DView({ setView }) {
       renderer.render(scene, camera);
     };
 
-    animId = requestAnimationFrame(animate);
+    let visObserver = null;
+    if (embedded && wrapperRef.current) {
+      visObserver = new IntersectionObserver(
+        ([entry]) => {
+          isSectionVisible = entry.isIntersecting;
+          if (isSectionVisible && !animId) {
+            animId = requestAnimationFrame(animate);
+          }
+        },
+        { threshold: 0.01 }
+      );
+      visObserver.observe(wrapperRef.current);
+    } else {
+      animId = requestAnimationFrame(animate);
+    }
 
     return () => {
       if (animId) cancelAnimationFrame(animId);
+      if (visObserver) visObserver.disconnect();
       container.removeEventListener('wheel', onWheel);
+      window.removeEventListener('scroll', onWindowScroll);
       canvas.removeEventListener('pointerdown', onPointerDown);
       window.removeEventListener('pointermove', onPointerMove);
       window.removeEventListener('pointerup', onPointerUp);
@@ -584,20 +646,39 @@ export default function Corredor3DView({ setView }) {
       loadedTextures.clear();
       renderer.dispose();
     };
-  }, [openExhibit]);
+  }, [openExhibit, embedded]);
 
   const activeExhibit = CORRIDOR_EXHIBITS[nearestIndex] || CORRIDOR_EXHIBITS[0];
   const indexLabel = `${String(nearestIndex + 1).padStart(2, '0')} / ${String(CORRIDOR_EXHIBITS.length).padStart(2, '0')}`;
 
+  const hudPosition = embedded ? 'absolute' : 'fixed';
+
   return (
-    <section className="relative w-full h-screen min-h-[600px] bg-[#01081f] overflow-hidden select-none">
-      <div ref={stageRef} className="relative w-full h-full">
-        <canvas ref={canvasRef} className="block w-full h-full cursor-grab active:cursor-grabbing touch-none" />
+    <section
+      ref={wrapperRef}
+      className={
+        embedded
+          ? 'relative w-full h-[460vh] bg-[#01081f] select-none'
+          : 'relative w-full h-screen min-h-[600px] bg-[#01081f] overflow-hidden select-none'
+      }
+    >
+      <div
+        ref={stageRef}
+        className={
+          embedded
+            ? 'sticky top-0 w-full h-screen min-h-[600px] overflow-hidden'
+            : 'relative w-full h-full'
+        }
+      >
+        <canvas
+          ref={canvasRef}
+          className={`block w-full h-full cursor-grab active:cursor-grabbing ${embedded ? 'touch-pan-y' : 'touch-none'}`}
+        />
 
         {/* Indicador minimalista lateral en líneas horizontales naranjas */}
         <nav
           aria-label="Progreso del corredor"
-          className="fixed right-3 sm:right-5 top-1/2 -translate-y-1/2 z-20 flex flex-col items-end gap-[3px] max-h-[72vh]"
+          className={`${hudPosition} right-3 sm:right-5 top-1/2 -translate-y-1/2 z-20 flex flex-col items-end gap-[3px] max-h-[72vh]`}
         >
           {CORRIDOR_EXHIBITS.map((ex, idx) => {
             const isActive = idx === nearestIndex;
@@ -623,7 +704,7 @@ export default function Corredor3DView({ setView }) {
         </nav>
 
         {/* Título discreto inferior izquierdo estilo galería */}
-        <div className="pointer-events-none fixed bottom-5 left-5 sm:bottom-8 sm:left-8 z-20 max-w-md">
+        <div className={`pointer-events-none ${hudPosition} bottom-5 left-5 sm:bottom-8 sm:left-8 z-20 max-w-md`}>
           <p className="text-[11px] font-semibold tracking-[0.2em] text-verse-orange mb-1">
             {indexLabel}
           </p>
@@ -634,6 +715,24 @@ export default function Corredor3DView({ setView }) {
             Scroll o desliza para recorrer · Toca una obra para ampliar
           </p>
         </div>
+
+        {/* Transición Parallax de salida hacia la Sección 3 ("Creemos algo juntos") */}
+        {embedded && (
+          <div className="pointer-events-none absolute inset-0 z-20 flex items-end justify-center pb-20 sm:pb-24 bg-gradient-to-t from-verse-bg/90 via-transparent to-transparent">
+            <div
+              ref={exitBridgeRef}
+              style={{ opacity: 0, transform: 'translate3d(0px, 72px, 0px) scale(0.82)' }}
+              className="text-center px-6 will-change-transform"
+            >
+              <span className="block text-[10px] sm:text-xs font-mono uppercase tracking-[0.3em] text-verse-orange mb-2">
+                Siguiente Capítulo
+              </span>
+              <p className="text-3xl sm:text-5xl md:text-6xl font-black tracking-tight text-white drop-shadow-[0_12px_40px_rgba(0,0,0,0.85)]">
+                Creemos <span className="font-tan font-normal text-verse-cyan">algo</span> juntos
+              </p>
+            </div>
+          </div>
+        )}
 
         {/* Spotlight Overlay: Despliegue espacial + Blur-Fade tipográfico */}
         <ExhibitSpotlightOverlay

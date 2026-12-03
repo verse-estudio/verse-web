@@ -310,7 +310,7 @@ export default function Verse3DLogoCanvas({
       {/* STRAIGHT WHITE WORDMARK LOGO (Hero debajo de la careta 3D y viaja junto con ella al encabezado al hacer scroll) */}
       <div
         onClick={onLogoClick}
-        className={`fixed z-40 flex items-center justify-center transition-all duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] select-none cursor-pointer group ${
+        className={`fixed z-40 flex items-center justify-center transition-all duration-[420ms] ease-[cubic-bezier(0.22,1,0.36,1)] select-none cursor-pointer group ${
           isDocked
             ? `top-4 sm:top-5 md:top-6.5 left-1/2 -translate-x-1/2 md:left-auto md:translate-x-0 md:right-28 lg:right-32 ${
                 isMenuOpen ? 'opacity-0 pointer-events-none' : 'opacity-100 pointer-events-auto'
@@ -324,7 +324,7 @@ export default function Verse3DLogoCanvas({
         <img 
           src="/assets/logo/verse_wordmark_straight_white.webp" 
           alt="VERSE" 
-          className={`object-contain filter drop-shadow-[0_2px_18px_rgba(0,0,0,0.85)] brightness-110 group-hover:brightness-125 transition-all duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+          className={`object-contain filter drop-shadow-[0_2px_18px_rgba(0,0,0,0.85)] brightness-110 group-hover:brightness-125 transition-all duration-[420ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
             isDocked ? 'h-5 sm:h-6 md:h-7.5' : 'h-10 sm:h-12 md:h-14'
           }`} 
         />
@@ -334,7 +334,7 @@ export default function Verse3DLogoCanvas({
       <div
         ref={containerRef}
         onClick={onLogoClick}
-        className={`fixed transition-all duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] select-none ${
+        className={`fixed transition-all duration-[420ms] ease-[cubic-bezier(0.22,1,0.36,1)] select-none ${
           isDocked
             ? `top-2 sm:top-3 right-3 sm:right-6 md:right-8 z-40 w-14 h-14 sm:w-18 sm:h-18 md:w-22 md:h-22 cursor-pointer hover:scale-105 active:scale-95 translate-x-0 ${isMenuOpen ? 'opacity-0 pointer-events-none' : 'opacity-100'}`
             : 'top-20 sm:top-22 md:top-24 left-1/2 -translate-x-1/2 z-30 w-[240px] h-[240px] sm:w-[300px] sm:h-[300px] md:w-[340px] md:h-[340px] cursor-grab active:cursor-grabbing'

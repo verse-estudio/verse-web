@@ -1,8 +1,8 @@
 ﻿import React, { useState } from 'react';
 import { Eye, Sparkles, Map, MessageSquare, Film, ArrowRight, Instagram, Youtube, Music, Send, Compass, Users, CheckCircle2 } from 'lucide-react';
 import Button from '../components/Button';
-import SectionHeading from '../components/SectionHeading';
 import DynamicGalaxyScene from '../components/DynamicGalaxyScene';
+import Corredor3DView from './Corredor3DView';
 import CreemosAlgoJuntosSection from '../components/CreemosAlgoJuntosSection';
 
 const HomeView = ({ setView, onOpenContact }) => {
@@ -21,7 +21,7 @@ const HomeView = ({ setView, onOpenContact }) => {
   };
 
   return (
-    <div className="animate-fade-in relative overflow-hidden bg-verse-bg">
+    <div className="animate-fade-in relative overflow-x-clip bg-verse-bg">
       {/* Background bioluminescent ambient nebulas */}
       <div className="absolute top-1/4 left-1/4 w-[600px] h-[600px] bg-verse-purple rounded-full mix-blend-screen filter blur-[150px] opacity-25 animate-blob pointer-events-none" />
       <div className="absolute top-1/2 right-1/4 w-[650px] h-[650px] bg-verse-blue rounded-full mix-blend-screen filter blur-[160px] opacity-25 animate-blob animation-delay-2000 pointer-events-none" />
@@ -59,7 +59,11 @@ const HomeView = ({ setView, onOpenContact }) => {
           <div className="flex flex-col sm:flex-row gap-4 justify-center w-full sm:w-auto">
             <Button 
               primary 
-              onClick={() => setView('corredor')} 
+              onClick={() => {
+                const el = document.getElementById('corredor-home-section');
+                if (el) el.scrollIntoView({ behavior: 'smooth' });
+                else setView('corredor');
+              }} 
               className="px-8 py-3.5 text-xs uppercase tracking-wider flex items-center justify-center gap-2 shadow-[0_0_25px_rgba(237,98,46,0.45)]"
             >
               <span>Vivir la Experiencia</span>
@@ -77,85 +81,11 @@ const HomeView = ({ setView, onOpenContact }) => {
       </section>
 
       {/* ========================================================
-          SECCIÓN 2: EL ORIGEN (Segmentos de Clientes y Relaciones)
-          "Si pudieras escribir un mensaje en el tiempo, ¿qué dirías?"
+          SECCIÓN 2: CORREDOR 3D - GALERÍA INMERSIVA (Scrollytelling Orgánico)
          ======================================================== */}
-      <section className="py-24 px-4 relative z-10 border-y border-white/5 backdrop-blur-sm bg-verse-navy/40">
-        <div className="max-w-6xl mx-auto relative z-10">
-          <div className="text-center max-w-3xl mx-auto mb-16">
-            <h2 className="text-3xl md:text-5xl font-black text-white font-sans tracking-tight leading-tight">
-              <span className="font-decorative text-4xl md:text-6xl text-verse-cyan font-normal mr-1">A</span>
-              <span> Quienes Buscan Trascender lo Convencional</span>
-            </h2>
-            <p className="text-gray-300 text-sm md:text-base font-light mt-4 leading-relaxed">
-              No producimos piezas estandarizadas. Conectamos con creadores, marcas con propósito y comunidades culturales que entienden que una verdadera historia no busca solo ser vista, sino perdurar en la memoria.
-            </p>
-          </div>
-          
-          {/* 4 Pillars of the Origin */}
-          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {[
-              { 
-                title: 'Introspección', 
-                pilar: 'Pilar Místico',
-                desc: 'Despertamos la mirada interior, conectando las raíces ancestrales con el presente mediante relatos cinematográficos profundos.',
-                icon: Sparkles, 
-                color: 'text-verse-yellow',
-                border: 'border-verse-yellow/20 hover:border-verse-yellow/50',
-                glow: 'hover:shadow-[0_0_30px_rgba(255,210,19,0.2)]'
-              },
-              { 
-                title: 'Conexión', 
-                pilar: 'Pilar Sensorial',
-                desc: 'Creamos puentes auténticos entre culturas, generaciones y emociones. Comunidades que resuenan y se reconocen en la obra.',
-                icon: Map, 
-                color: 'text-verse-cyan',
-                border: 'border-verse-cyan/20 hover:border-verse-cyan/50',
-                glow: 'hover:shadow-[0_0_30px_rgba(30,207,248,0.2)]'
-              },
-              { 
-                title: 'Comunicación', 
-                pilar: 'Pilar Simbólico',
-                desc: 'Traducimos conceptos complejos en semiótica visual de alto impacto y poesía audiovisual clara y transformadora.',
-                icon: MessageSquare, 
-                color: 'text-verse-purple',
-                border: 'border-verse-purple/20 hover:border-verse-purple/50',
-                glow: 'hover:shadow-[0_0_30px_rgba(135,35,161,0.2)]'
-              },
-              { 
-                title: 'Estrategia', 
-                pilar: 'Pilar de Negocio',
-                desc: 'Diseño audiovisual estructurado desde el Business Canvas para convertir identidades creativas en tracción y valor tangible.',
-                icon: Film, 
-                color: 'text-verse-orange',
-                border: 'border-verse-orange/20 hover:border-verse-orange/50',
-                glow: 'hover:shadow-[0_0_30px_rgba(237,98,46,0.2)]'
-              }
-            ].map((item, idx) => (
-              <div 
-                key={idx} 
-                className={`group glass-panel p-8 rounded-[36px] border transition-all duration-500 hover:-translate-y-2 flex flex-col justify-between ${item.border} ${item.glow}`}
-              >
-                <div>
-                  <div className="flex justify-between items-start mb-6">
-                    <div className="w-12 h-12 rounded-2xl bg-white/5 flex items-center justify-center group-hover:scale-110 transition-transform">
-                      <item.icon className={`${item.color} w-6 h-6 shrink-0`} />
-                    </div>
-                    <span className="text-[10px] font-mono uppercase tracking-widest text-gray-400 border border-white/10 px-2.5 py-1 rounded-full">
-                      0{idx + 1}
-                    </span>
-                  </div>
-                  <span className={`text-[10px] uppercase font-mono tracking-widest ${item.color} font-bold block mb-1`}>
-                    {item.pilar}
-                  </span>
-                  <h3 className="text-xl font-bold text-white mb-3 font-serif tracking-wide">{item.title}</h3>
-                  <p className="text-gray-300 text-sm leading-relaxed font-light">{item.desc}</p>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
+      <div id="corredor-home-section" className="relative z-10">
+        <Corredor3DView setView={setView} embedded />
+      </div>
 
       {/* ========================================================
           SECCIÓN 3: CREEMOS ALGO JUNTOS (Editorial Asimétrico + Partículas Magnéticas)
