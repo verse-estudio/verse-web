@@ -4,6 +4,7 @@ import { TEAM_EDITORIAL } from '../data/teamEditorial';
 
 export default function QuienesSomosEditorial() {
   const stageRef = useRef(null);
+  const waveCanvasRef = useRef(null);
   const stripRef = useRef(null);
   const cardImgRefs = useRef([]);
   const detailImgWrapRef = useRef(null);
@@ -37,6 +38,103 @@ export default function QuienesSomosEditorial() {
     window.addEventListener('resize', updateScrollProgress);
     return () => window.removeEventListener('resize', updateScrollProgress);
   }, [updateScrollProgress]);
+
+  // Partículas bioluminiscentes ondeadas en morado místico (#8723A1) y azul profundo (#021E73) sobre fondo negro
+  useEffect(() => {
+    const canvas = waveCanvasRef.current;
+    const stage = stageRef.current;
+    if (!canvas || !stage) return;
+
+    const ctx = canvas.getContext('2d');
+    let animId = null;
+    let isVisible = false;
+    let w = 0;
+    let h = 0;
+
+    const palette = [
+      { color: '#8723A1', glow: 'rgba(135, 35, 161, 0.75)' },
+      { color: '#a338bf', glow: 'rgba(163, 56, 191, 0.65)' },
+      { color: '#021E73', glow: 'rgba(2, 30, 115, 0.85)' },
+      { color: '#1b47cc', glow: 'rgba(27, 71, 204, 0.7)' }
+    ];
+
+    const count = window.innerWidth < 768 ? 55 : 110;
+    const dots = Array.from({ length: count }, (_, i) => {
+      const band = i % 4;
+      const swatch = palette[i % palette.length];
+      return {
+        xNorm: Math.random(),
+        bandOffset: 0.18 + band * 0.21,
+        amp: 26 + (i % 5) * 12,
+        freq: 2.2 + (i % 3) * 0.85,
+        speed: 0.00055 + (i % 4) * 0.00018,
+        drift: 0.00004 + (i % 3) * 0.00002,
+        phase: Math.random() * Math.PI * 2,
+        radius: 1.4 + (i % 3) * 0.95,
+        alpha: 0.35 + (i % 4) * 0.16,
+        ...swatch
+      };
+    });
+
+    const resize = () => {
+      const rect = stage.getBoundingClientRect();
+      w = Math.max(320, rect.width);
+      h = Math.max(480, rect.height);
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.75);
+      canvas.width = w * dpr;
+      canvas.height = h * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    };
+
+    resize();
+    window.addEventListener('resize', resize);
+
+    const draw = (now) => {
+      if (!isVisible) {
+        animId = null;
+        return;
+      }
+      animId = requestAnimationFrame(draw);
+      ctx.clearRect(0, 0, w, h);
+
+      for (let i = 0; i < dots.length; i++) {
+        const d = dots[i];
+        d.xNorm = (d.xNorm + d.drift) % 1;
+        const x = d.xNorm * w;
+        const waveY =
+          h * d.bandOffset +
+          Math.sin(d.xNorm * Math.PI * d.freq + now * d.speed + d.phase) * d.amp +
+          Math.cos(now * d.speed * 0.6 + d.phase) * 14;
+
+        ctx.beginPath();
+        ctx.arc(x, waveY, d.radius, 0, Math.PI * 2);
+        ctx.fillStyle = d.color;
+        ctx.shadowColor = d.glow;
+        ctx.shadowBlur = 14;
+        ctx.globalAlpha = d.alpha;
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+      ctx.shadowBlur = 0;
+    };
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        isVisible = entry.isIntersecting;
+        if (isVisible && !animId) {
+          animId = requestAnimationFrame(draw);
+        }
+      },
+      { threshold: 0.02 }
+    );
+    observer.observe(stage);
+
+    return () => {
+      if (animId) cancelAnimationFrame(animId);
+      observer.disconnect();
+      window.removeEventListener('resize', resize);
+    };
+  }, []);
 
   // Abrir perfil con medición FLIP desde la tarjeta en la tira horizontal
   const handleSelectProfile = useCallback((idx) => {
@@ -185,19 +283,24 @@ export default function QuienesSomosEditorial() {
     <section
       ref={stageRef}
       aria-label="Quiénes Somos · VERSE Estudio"
-      className="relative w-full rounded-[32px] sm:rounded-[40px] border border-white/10 bg-[#010d36]/90 overflow-hidden shadow-[0_30px_90px_rgba(0,0,0,0.65)]"
+      className="relative w-full bg-black overflow-hidden"
     >
-      {/* Fondo limpio de alto contraste con acento sutil */}
-      <div className="absolute inset-0 pointer-events-none">
-        <div className="absolute -top-32 right-0 w-96 h-96 bg-[#021E73]/55 rounded-full blur-[120px]" />
-        <div className="absolute -bottom-32 left-16 w-80 h-80 bg-verse-cyan/10 rounded-full blur-[110px]" />
+      {/* Fondo negro puro con ondas de partículas bioluminiscentes (morado místico y azul profundo) */}
+      <canvas
+        ref={waveCanvasRef}
+        className="absolute inset-0 w-full h-full pointer-events-none z-0"
+        aria-hidden="true"
+      />
+      <div className="absolute inset-0 pointer-events-none z-0">
+        <div className="absolute -top-24 right-0 w-[420px] h-[420px] bg-[#8723A1]/20 rounded-full blur-[140px]" />
+        <div className="absolute bottom-0 left-12 w-[460px] h-[460px] bg-[#021E73]/35 rounded-full blur-[150px]" />
       </div>
 
-      <div className="relative z-10 flex flex-col md:flex-row min-h-[680px] lg:min-h-[760px]">
+      <div className="relative z-10 max-w-7xl mx-auto flex flex-col md:flex-row min-h-[680px] lg:min-h-[780px]">
         {/* ============================================================
             ANCLA TIPOGRÁFICA VERTICAL IZQUIERDA (TAN Headline -90deg)
            ============================================================ */}
-        <aside className="flex md:flex-col items-center justify-between px-5 py-4 md:py-10 md:px-4 lg:px-6 border-b md:border-b-0 md:border-r border-white/10 bg-[#021E73]/45 shrink-0 md:w-20 lg:w-24 select-none">
+        <aside className="flex md:flex-col items-center justify-between px-5 py-4 md:py-12 md:px-4 lg:px-6 border-b md:border-b-0 md:border-r border-white/10 bg-black/40 shrink-0 md:w-20 lg:w-24 select-none">
           {/* Micro-manifiesto superior/vertical */}
           <span className="text-[10px] font-mono uppercase tracking-[0.26em] text-verse-cyan md:[writing-mode:vertical-rl] md:rotate-180">
             Imaginar | Crear | Trascender
@@ -347,7 +450,7 @@ export default function QuienesSomosEditorial() {
 
           {/* ---------------- ESTADO 2: VISTA DETALLE (LOOKBOOK / BIO VIEW) ---------------- */}
           {activeItem && (
-            <div className="absolute inset-0 z-20 bg-[#010d36] flex flex-col lg:flex-row overflow-y-auto lg:overflow-hidden">
+            <div className="absolute inset-0 z-20 bg-black/95 flex flex-col lg:flex-row overflow-y-auto lg:overflow-hidden">
               {/* Columna Izquierda / Centro: Bloque de Acento + Biografía Larga + Foto Secundaria */}
               <div className="relative w-full lg:w-[48%] flex flex-col justify-between p-5 sm:p-8 lg:p-10 z-20 order-2 lg:order-1">
                 <div>

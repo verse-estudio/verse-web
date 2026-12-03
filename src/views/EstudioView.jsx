@@ -2,6 +2,7 @@
 import { Camera, Sparkles, ChevronRight, Eye, Film, Layers, ArrowLeft, ArrowRight, Play, Users, FolderOpen, Heart, Calendar } from 'lucide-react';
 import SectionHeading from '../components/SectionHeading';
 import Button from '../components/Button';
+import ComoTrabajamosHero from '../components/ComoTrabajamosHero';
 import QuienesSomosEditorial from '../components/QuienesSomosEditorial';
 
 const EstudioView = () => {
@@ -59,18 +60,24 @@ const EstudioView = () => {
   };
 
   return (
-    <div className="pt-32 pb-24 px-4 animate-fade-in min-h-screen relative overflow-hidden bg-verse-bg">
-      {/* Background patterns & glows */}
-      <div className="absolute inset-0 bg-grid-pattern opacity-25 pointer-events-none z-0" />
-      <div className="absolute top-10 right-0 w-[500px] h-[500px] bg-verse-purple rounded-full mix-blend-screen filter blur-[128px] opacity-15 pointer-events-none animate-blob" />
-      <div className="absolute bottom-1/3 left-0 w-[600px] h-[600px] bg-verse-blue rounded-full mix-blend-screen filter blur-[140px] opacity-15 pointer-events-none animate-blob animation-delay-2000" />
+    <div className="animate-fade-in min-h-screen relative overflow-x-clip bg-verse-bg">
+      {/* ========================================================
+          HERO: VIDEO SCROLL-SCRUBBED + "¿CÓMO TRABAJAMOS?" 3D MAGNÉTICO
+         ======================================================== */}
+      <ComoTrabajamosHero />
 
-      <div className="max-w-6xl mx-auto relative z-10 space-y-32">
+      {/* ========================================================
+          PANEL 1: ¿QUIÉNES SOMOS? (Sin tarjeta, sobre fondo negro con ondas bioluminiscentes)
+         ======================================================== */}
+      <QuienesSomosEditorial />
 
-        {/* ========================================================
-            PANEL 1: ¿QUIÉNES SOMOS? (Lookbook Editorial Interactivo)
-           ======================================================== */}
-        <QuienesSomosEditorial />
+      {/* Fondo institucional para Portafolio y Servicios */}
+      <div className="relative pt-24 pb-24 px-4">
+        <div className="absolute inset-0 bg-grid-pattern opacity-25 pointer-events-none z-0" />
+        <div className="absolute top-10 right-0 w-[500px] h-[500px] bg-verse-purple rounded-full mix-blend-screen filter blur-[128px] opacity-15 pointer-events-none animate-blob" />
+        <div className="absolute bottom-1/3 left-0 w-[600px] h-[600px] bg-verse-blue rounded-full mix-blend-screen filter blur-[140px] opacity-15 pointer-events-none animate-blob animation-delay-2000" />
+
+        <div className="max-w-6xl mx-auto relative z-10 space-y-32">
 
         {/* ========================================================
             PANEL 2: PORTAFOLIO DE CREACIONES (4 subapartados)
@@ -351,6 +358,7 @@ const EstudioView = () => {
           </div>
         </section>
 
+      </div>
       </div>
     </div>
   );
