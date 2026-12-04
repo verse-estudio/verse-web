@@ -352,20 +352,19 @@ export default function CreemosAlgoJuntosSection({ onOpenContact }) {
           </p>
         </div>
 
-        {/* 2. GRID EDITORIAL ASIMÉTRICO COMPACTO: LAS 3 OPCIONES EN UN MISMO PANEL */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        {/* 2. COMPOSICIÓN EDITORIAL SIN TARJETAS: FOTOS Y LETRA SUELTA QUE ASCIENDE */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-9 items-start">
           {SERVICES.map((service, idx) => {
-            const Icon = service.icon;
             return (
               <article
                 key={service.id}
                 onClick={() => setActiveService(service)}
                 style={{ transitionDelay: `${idx * 120}ms` }}
-                className={`group cursor-pointer relative rounded-[28px] overflow-hidden border border-white/10 bg-[#020f3a]/70 backdrop-blur-md transition-all duration-700 ease-out ${service.layoutClass} ${service.borderGlow} ${
+                className={`group cursor-pointer relative transition-all duration-700 ease-out ${service.layoutClass} ${
                   cardsVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'
                 }`}
               >
-                {/* Fotografía editorial */}
+                {/* Fotografía limpia sin marco ni caja de tarjeta */}
                 <div className={`relative w-full overflow-hidden ${service.imageHeight}`}>
                   <img
                     src={service.image}
@@ -374,28 +373,18 @@ export default function CreemosAlgoJuntosSection({ onOpenContact }) {
                     decoding="async"
                     className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#010b2c] via-[#010b2c]/35 to-transparent" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-transparent opacity-70 group-hover:opacity-40 transition-opacity" />
 
-                  {/* Número editorial superior izquierdo */}
-                  <div className="absolute top-5 left-5 flex items-center gap-2.5">
-                    <span className="px-3 py-1 rounded-full bg-[#01081f]/75 backdrop-blur-md border border-white/15 text-[11px] font-mono tracking-widest text-white">
-                      {service.number}
-                    </span>
-                    <span className="w-8 h-8 rounded-full bg-[#01081f]/75 backdrop-blur-md border border-white/15 flex items-center justify-center">
-                      <Icon size={15} className={service.accent} />
-                    </span>
-                  </div>
-
-                  {/* Indicador de ventana emergente */}
-                  <div className="absolute top-5 right-5 w-10 h-10 rounded-full bg-white/10 backdrop-blur-md border border-white/20 flex items-center justify-center text-white transition-all duration-300 group-hover:bg-verse-orange group-hover:border-verse-orange group-hover:scale-110">
-                    <ArrowUpRight size={17} />
+                  {/* Indicador sutil de apertura */}
+                  <div className="absolute bottom-3.5 right-3.5 w-9 h-9 rounded-full bg-black/45 backdrop-blur-md border border-white/20 flex items-center justify-center text-white transition-all duration-300 group-hover:bg-verse-orange group-hover:border-verse-orange group-hover:scale-110">
+                    <ArrowUpRight size={16} />
                   </div>
                 </div>
 
-                {/* Pie editorial de la tarjeta */}
-                <div className="p-5 sm:p-6 flex flex-col gap-1.5">
-                  <span className={`text-[10px] font-mono uppercase tracking-[0.2em] font-bold ${service.accent}`}>
-                    {service.subtitle}
+                {/* Letra suelta editorial que asciende junto a la foto */}
+                <div className="pt-4 flex flex-col gap-1">
+                  <span className={`text-[10px] font-mono uppercase tracking-[0.22em] font-bold ${service.accent}`}>
+                    {service.number} · {service.subtitle}
                   </span>
                   <h3 className="text-xl sm:text-2xl font-serif font-bold text-white leading-tight group-hover:text-verse-cyan transition-colors">
                     {service.title}

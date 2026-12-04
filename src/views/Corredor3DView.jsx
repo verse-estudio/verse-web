@@ -304,9 +304,7 @@ export default function Corredor3DView({ setView, embedded = false }) {
 
       const mesh = new THREE.Mesh(isFloorOrCeil ? planeGeoFloorCeil : planeGeo, mat);
       mesh.position.copy(basePos);
-      if (exhibit.surface === 'ceiling') {
-        mesh.up.copy(tangent).negate();
-      } else if (exhibit.surface === 'floor') {
+      if (exhibit.surface === 'ceiling' || exhibit.surface === 'floor') {
         mesh.up.copy(tangent);
       } else {
         mesh.up.copy(up);
