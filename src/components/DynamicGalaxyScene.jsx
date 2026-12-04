@@ -22,34 +22,10 @@ export default function DynamicGalaxyScene() {
     let width = (canvas.width = canvas.offsetWidth);
     let height = (canvas.height = canvas.offsetHeight);
 
-    const handleResize = () => {
-      if (!canvas) return;
-      width = canvas.width = canvas.offsetWidth;
-      height = canvas.height = canvas.offsetHeight;
-    };
-
-    window.addEventListener('resize', handleResize);
-
-    // Parallax del cursor
-    let mouseX = 0;
-    let mouseY = 0;
-    let targetMouseX = 0;
-    let targetMouseY = 0;
-
-    const handlePointerMove = (e) => {
-      const rect = canvas.getBoundingClientRect();
-      const x = e.clientX - rect.left - width / 2;
-      const y = e.clientY - rect.top - height / 2;
-      targetMouseX = x * 0.05;
-      targetMouseY = y * 0.05;
-    };
-
-    window.addEventListener('pointermove', handlePointerMove, { passive: true });
-
-    // Configuración de la galaxia espiral
-    const STAR_COUNT = 1300;
+    // Configuración de la galaxia espiral ampliada para cubrir todo el viewport
+    const STAR_COUNT = width < 768 ? 900 : 1500;
     const ARMS = 3;
-    const ARM_SPREAD = 0.55;
+    const ARM_SPREAD = 0.58;
     const ROTATION_SPEED = 0.0016;
 
     // Paleta oficial VERSE
@@ -68,8 +44,9 @@ export default function DynamicGalaxyScene() {
       }
 
       reset() {
-        // Distancia radial desde el centro de la galaxia
-        this.distance = Math.pow(Math.random(), 1.6) * (Math.min(width, height) * 0.52);
+        // Radio amplio basado en la dimensión mayor para llenar todo el espacio disponible
+        const maxRadius = Math.max(width, height) * 0.72;
+        this.distance = Math.pow(Math.random(), 1.45) * maxRadius;
         
         // Asignación de brazo espiral
         const armIndex = Math.floor(Math.random() * ARMS);
@@ -119,15 +96,38 @@ export default function DynamicGalaxyScene() {
 
     const stars = Array.from({ length: STAR_COUNT }, () => new Star());
 
-    // Nubes de polvo cósmico (Nebulae puffs)
-    const DUST_COUNT = 35;
+    // Nubes de polvo cósmico ampliadas para cubrir todo el viewport
+    const DUST_COUNT = 42;
     const dustClouds = Array.from({ length: DUST_COUNT }, () => ({
       angle: Math.random() * Math.PI * 2,
-      dist: Math.random() * (Math.min(width, height) * 0.45) + 30,
-      radius: Math.random() * 90 + 40,
-      color: Math.random() > 0.4 ? 'rgba(0, 63, 246, 0.06)' : 'rgba(30, 207, 248, 0.05)',
+      dist: Math.random() * (Math.max(width, height) * 0.62) + 30,
+      radius: Math.random() * 140 + 60,
+      color: Math.random() > 0.4 ? 'rgba(0, 63, 246, 0.08)' : 'rgba(30, 207, 248, 0.06)',
       speed: (Math.random() * 0.0006 + 0.0002)
     }));
+
+    let mouseX = 0;
+    let mouseY = 0;
+    let targetMouseX = 0;
+    let targetMouseY = 0;
+
+    const handlePointerMove = (e) => {
+      const rect = canvas.getBoundingClientRect();
+      const x = e.clientX - rect.left - width / 2;
+      const y = e.clientY - rect.top - height / 2;
+      targetMouseX = x * 0.05;
+      targetMouseY = y * 0.05;
+    };
+
+    const handleResize = () => {
+      if (!canvas) return;
+      width = canvas.width = canvas.offsetWidth;
+      height = canvas.height = canvas.offsetHeight;
+      stars.forEach((s) => s.reset());
+    };
+
+    window.addEventListener('resize', handleResize);
+    window.addEventListener('pointermove', handlePointerMove, { passive: true });
 
     // Bucle de animación
     const render = () => {
@@ -143,10 +143,10 @@ export default function DynamicGalaxyScene() {
       // Posicionar el epicentro galáctico en la zona superior donde reside el rostro 3D
       const centerY = (height < 700 ? 190 : 220) + mouseY;
 
-      // 1. Resplandor del Núcleo Galáctico (Aura profunda en azul #003FF6 y cyan #1ECFF8)
+      // 1. Resplandor del Núcleo Galáctico ampliado al viewport
       const coreGradient = ctx.createRadialGradient(
         centerX, centerY, 0,
-        centerX, centerY, Math.min(width, height) * 0.48
+        centerX, centerY, Math.max(width, height) * 0.68
       );
       coreGradient.addColorStop(0, 'rgba(30, 207, 248, 0.28)');
       coreGradient.addColorStop(0.25, 'rgba(0, 63, 246, 0.22)');

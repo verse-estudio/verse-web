@@ -54,17 +54,17 @@ const HomeView = ({ setView, onOpenContact }) => {
       {/* ========================================================
           SECCIÓN 1: EL DESPERTAR (Hero Limpio + Galaxia Dinámica)
          ======================================================== */}
-      <section className="relative min-h-[96vh] flex items-center justify-center overflow-hidden pt-20 pb-16 px-4">
+      <section className="relative min-h-[96vh] flex items-start justify-center overflow-hidden pt-14 sm:pt-16 pb-20 px-4 bg-[#010824]">
         <DynamicGalaxyScene />
 
         <div className="absolute inset-0 pointer-events-none z-0">
-          <div className="absolute inset-0 bg-gradient-to-b from-verse-bg/50 via-transparent to-verse-bg" />
-          <div className="absolute top-0 left-0 right-0 h-28 bg-gradient-to-b from-verse-bg to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-b from-[#010824]/45 via-transparent to-verse-bg" />
+          <div className="absolute top-0 left-0 right-0 h-28 bg-gradient-to-b from-[#010824] to-transparent" />
         </div>
 
-        <div className="relative z-10 w-full max-w-4xl mx-auto my-auto text-center flex flex-col items-center px-4">
-          {/* Espaciador calibrado para alojar el Rostro 3D y el logotipo blanco de VERSE */}
-          <div className="w-full h-[290px] sm:h-[350px] md:h-[395px] pointer-events-none flex items-center justify-center" />
+        <div className="relative z-10 w-full max-w-4xl mx-auto text-center flex flex-col items-center px-4">
+          {/* Espaciador calibrado para alojar el Rostro 3D y el logotipo blanco de VERSE sin superposición */}
+          <div className="w-full h-[355px] sm:h-[420px] md:h-[465px] pointer-events-none flex items-center justify-center" />
           <h1 className="sr-only">VERSE</h1>
 
           {/* Eslogan Oficial de la Marca */}

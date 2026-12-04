@@ -23,7 +23,6 @@ const Navigation = ({
     { id: 'home', label: 'Inicio', subtitle: 'El Despertar' },
     { id: 'estudio', label: 'Estudio', subtitle: 'Filosofía y Creación' },
     { id: 'experiencias', label: 'Experiencias', subtitle: 'Instalaciones y Cine' },
-    { id: 'corredor', label: 'Corredor 3D', subtitle: 'Galería Inmersiva' },
     { id: 'tienda', label: 'Tienda', subtitle: 'Piezas y Coleccionables' },
     { id: 'contacto', label: 'Contacto', subtitle: 'WhatsApp · Correo · Formulario', isContact: true }
   ];

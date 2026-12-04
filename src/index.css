@@ -235,3 +235,75 @@
   filter: blur(0px);
   transform: translate3d(0, 0, 0);
 }
+
+/* ==========================================================================
+   BOTONES MORADO OSCURO CON BORDE BIOLUMINISCENTE SPEEDRAMP FUTURISTA
+   ========================================================================== */
+@property --btn-angle {
+  syntax: '<angle>';
+  initial-value: 0deg;
+  inherits: false;
+}
+
+@keyframes verseSpeedrampSpin {
+  0% {
+    --btn-angle: 0deg;
+  }
+  25% {
+    --btn-angle: 65deg;
+  }
+  55% {
+    --btn-angle: 285deg;
+  }
+  100% {
+    --btn-angle: 360deg;
+  }
+}
+
+.verse-btn-futuristic {
+  position: relative;
+  background-color: #16052e;
+  color: #ffffff;
+  border: 1.5px solid transparent;
+  background-image:
+    linear-gradient(#16052e, #16052e),
+    conic-gradient(
+      from var(--btn-angle),
+      #1ECFF8 0deg,
+      #8723A1 95deg,
+      #ed622e 190deg,
+      #003FF6 285deg,
+      #1ECFF8 360deg
+    );
+  background-origin: border-box;
+  background-clip: padding-box, border-box;
+  box-shadow:
+    0 0 18px rgba(135, 35, 161, 0.45),
+    0 0 28px rgba(30, 207, 248, 0.22),
+    inset 0 0 14px rgba(135, 35, 161, 0.35);
+  transition:
+    transform 300ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 350ms ease;
+}
+
+.verse-btn-futuristic:hover,
+.verse-btn-futuristic.is-scroll-ramp {
+  animation: verseSpeedrampSpin 1.15s cubic-bezier(0.85, 0, 0.15, 1) infinite;
+  box-shadow:
+    0 0 24px rgba(30, 207, 248, 0.65),
+    0 0 42px rgba(237, 98, 46, 0.4),
+    inset 0 0 18px rgba(30, 207, 248, 0.28);
+}
+
+.verse-btn-futuristic.verse-btn-primary {
+  background-image:
+    linear-gradient(135deg, #1b0638 0%, #120326 100%),
+    conic-gradient(
+      from var(--btn-angle),
+      #ed622e 0deg,
+      #ffd213 85deg,
+      #1ECFF8 185deg,
+      #8723A1 275deg,
+      #ed622e 360deg
+    );
+}

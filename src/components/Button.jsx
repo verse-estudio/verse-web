@@ -1,26 +1,51 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
+
+// Shared passive scroll detector for mobile speedramp border animation
+const scrollSubscribers = new Set();
+let scrollTimer = null;
+let listenerAttached = false;
+
+function notifyScrollRamp(active) {
+  scrollSubscribers.forEach((cb) => cb(active));
+}
+
+function attachGlobalScrollRamp() {
+  if (listenerAttached || typeof window === 'undefined') return;
+  listenerAttached = true;
+  window.addEventListener(
+    'scroll',
+    () => {
+      notifyScrollRamp(true);
+      if (scrollTimer) clearTimeout(scrollTimer);
+      scrollTimer = setTimeout(() => notifyScrollRamp(false), 380);
+    },
+    { passive: true }
+  );
+}
 
 const Button = ({ children, primary, mystic, onClick, className = '', type = 'button' }) => {
-  const baseStyle = "px-6 py-3 rounded-full font-bold transition-all duration-300 transform hover:scale-105 active:scale-95 focus:outline-none cursor-pointer tracking-wider text-xs uppercase";
-  
-  // Official mystical gradient: from #ed622e to #ffd213 with intense glow
-  const primaryStyle = "bg-gradient-to-r from-verse-orange to-verse-yellow text-verse-bg font-black shadow-[0_4px_20px_rgba(237,98,46,0.4)] hover:shadow-[0_0_35px_rgba(237,98,46,0.7)]";
-  
-  // High-impact mystic CTA button
-  const mysticStyle = "bg-gradient-to-r from-verse-orange via-verse-yellow to-verse-cyan text-verse-bg font-black px-8 py-4 text-sm shadow-[0_0_30px_rgba(237,98,46,0.5)] hover:shadow-[0_0_45px_rgba(30,207,248,0.7)] hover:brightness-110";
+  const [isScrollRamping, setIsScrollRamping] = useState(false);
 
-  // Cyan bioluminescent secondary button
-  const secondaryStyle = "border-2 border-verse-cyan text-verse-cyan bg-verse-cyan/5 hover:bg-verse-cyan hover:text-verse-bg hover:shadow-[0_0_25px_rgba(30,207,248,0.5)]";
-  
-  let variantStyle = secondaryStyle;
-  if (mystic) variantStyle = mysticStyle;
-  else if (primary) variantStyle = primaryStyle;
+  useEffect(() => {
+    attachGlobalScrollRamp();
+    scrollSubscribers.add(setIsScrollRamping);
+    return () => {
+      scrollSubscribers.delete(setIsScrollRamping);
+    };
+  }, []);
+
+  const baseStyle =
+    'verse-btn-futuristic px-6 py-3 rounded-full font-bold transform hover:scale-105 active:scale-95 focus:outline-none cursor-pointer tracking-wider text-xs uppercase';
+
+  const variantClass = primary || mystic ? 'verse-btn-primary' : '';
+  const mysticPadding = mystic ? 'px-8 py-4 text-sm' : '';
+  const scrollRampClass = isScrollRamping ? 'is-scroll-ramp' : '';
 
   return (
-    <button 
+    <button
       type={type}
       onClick={onClick}
-      className={`${baseStyle} ${variantStyle} ${className}`}
+      className={`${baseStyle} ${variantClass} ${mysticPadding} ${scrollRampClass} ${className}`}
     >
       {children}
     </button>
